@@ -1,0 +1,14 @@
+{
+ "duration": 10,
+ "timeline": [{"clip": "01", "start": 0, "end": 4}, {"clip": "02", "start": 4, "end": 10}],
+ "words": [
+  {"text": "One", "s": 0.3, "e": 0.5, "clip": "01"},
+  {"text": "habit", "s": 0.6, "e": 1.0, "clip": "01"},
+  {"text": "habit.", "s": 1.1, "e": 1.5, "clip": "01"},
+  {"text": "Then", "s": 4.2, "e": 4.4, "clip": "02"},
+  {"text": "keep", "s": 4.5, "e": 4.8, "clip": "02"}
+ ],
+ "captions": [],
+ "head": {"hair": 440, "chin": 1080},
+ "corner": {"x": 120, "y": 320, "w": 840}
+}

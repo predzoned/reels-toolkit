@@ -1,0 +1,46 @@
+# Checks the looks in a pull request (core/scripts/look_check.py). A look can bring code, so this runs without secrets and
+# with a read-only token, and a pull request with a new look is checked by the toolkit's own code, never by its own.
+name: Looks
+on:
+  pull_request:
+    paths: ["use-cases/**", "core/**", "package.json", "package-lock.json", ".github/workflows/looks.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: looks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    name: Check the look
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Start from the toolkit as it is
+        run: git checkout --detach "$BASE"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v10.4.2 # it publishes only full versions, no v10
+      - name: Install what the check needs
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check
+        run: uv run --no-project --python 3.12 --with numpy --with "pillow>=10.4" core/scripts/app.py check-look --pr "$BASE" "$HEAD"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: look-pictures
+          path: .work/_looks/pictures
+          include-hidden-files: true
+          if-no-files-found: ignore

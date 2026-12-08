@@ -1,0 +1,10 @@
+{
+ "name": "Your Page Name",
+ "byline": "Your Name · What you do",
+ "hashtag": "#YourPageName",
+ "language": "en",
+ "transcribePrompt": "",
+ "panel": "below",
+ "captionStyle": "auto",
+ "colors": {}
+}

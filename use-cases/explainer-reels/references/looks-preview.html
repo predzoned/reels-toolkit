@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Looks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#F6F5F1;--card:#FFFFFF;--text:#1C1C1A;--muted:#6B6A64;--line:#E4E2DA;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#161615;--card:#1F1F1D;--text:#F1F0EA;--muted:#A3A29B;--line:#33322E;}}
+:root[data-theme="dark"]{--page:#161615;--card:#1F1F1D;--text:#F1F0EA;--muted:#A3A29B;--line:#33322E;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:28px;margin:0 0 6px;font-weight:800;letter-spacing:-.5px}
+.lead{color:var(--muted);margin:0 0 28px;max-width:760px}
+.theme{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:24px;display:flex;gap:28px;flex-wrap:wrap}
+.info{flex:1 1 280px;min-width:240px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.info h2{font-size:24px;margin:0 0 8px;font-weight:800}
+.info p{margin:0 0 14px;color:var(--muted)}
+.info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.info dt{color:var(--muted)}
+.info dd{margin:0}
+.sw{display:flex;gap:6px;margin-top:2px}
+.sw span{width:22px;height:22px;border-radius:6px;border:1px solid var(--line)}
+.phones{display:flex;gap:18px;flex-wrap:wrap}
+.ph{margin:0}
+.ph figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+.frame{width:240px;height:427px;border-radius:24px;overflow:hidden;position:relative;background:#000;box-shadow:0 0 0 6px #111,0 14px 34px rgba(0,0,0,.25)}
+.stage{width:1080px;height:1920px;transform:scale(.2222);transform-origin:0 0;position:absolute;left:0;top:0;overflow:hidden}
+.abs{position:absolute}
+@media (max-width:620px){.frame{width:150px;height:267px;border-radius:16px}.stage{transform:scale(.1389)}.phones{gap:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Reel looks</h1>
+  <p class="lead">Pick one with the <code>look</code> setting in your profile: <code>bigword</code> (the default) or <code>bigword-pop</code>. It is the same look in two sets of colors, light and dark. Each is shown three times: the hook (full face), then an explanation with the graphics panel below your face and above it (your video moves down). Watch the captions: each one has one big key word, and the words arrive as you say them. These are drawings; your own video takes the place of the drawn person.</p>
+  <div id="themes"></div>
+</div>
+<script>
+const person = (shift=0) => `
+<svg class="abs" style="left:0;top:${shift}px" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a8a8f"/><stop offset="1" stop-color="#3c4649"/></linearGradient>
+  <radialGradient id="lamp" cx=".82" cy=".18" r=".5"><stop offset="0" stop-color="#ffe2b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient></defs>
+  <rect y="-400" width="1080" height="2720" fill="url(#wall)"/><rect width="1080" height="1920" fill="url(#lamp)"/>
+  <rect x="40" y="980" width="260" height="18" fill="#5b4a3c"/><rect x="70" y="900" width="40" height="80" fill="#c2694a"/><rect x="120" y="880" width="34" height="100" fill="#4f7a6a"/><rect x="164" y="910" width="50" height="70" fill="#d8b25a"/>
+  <path d="M170 2400 L170 1920 C190 1360 360 1190 540 1190 C720 1190 890 1360 910 1920 L910 2400Z" fill="#2f4858"/>
+  <path d="M440 1190 L540 1300 L640 1190Z" fill="#b9876a"/>
+  <rect x="475" y="1010" width="130" height="200" rx="40" fill="#b9876a"/>
+  <ellipse cx="540" cy="770" rx="205" ry="255" fill="#c99577"/>
+  <path d="M330 790 C310 520 420 470 540 470 C660 470 770 520 750 790 C735 640 650 600 540 600 C430 600 345 640 330 790Z" fill="#2a1d17"/>
+  <circle cx="465" cy="745" r="15" fill="#2a1d17"/><circle cx="615" cy="745" r="15" fill="#2a1d17"/>
+  <path d="M478 878 Q540 930 602 878" stroke="#7a3f2e" stroke-width="12" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+/* Split-screen geometry, as in layout.tsx. below = panel under the face; above = panel on top, video pushed down. */
+const POS = {
+  below: {winTop:0, winH:970, shift:-260, panel:1115, capTop:1092},
+  above: {winTop:660, winH:1260, shift:-330, panel:150, capTop:696},
+};
+
+/* ---------- BIG WORD: one look in two sets of colors (CSS variables per set) ---------- */
+const BWSH = '0 0 2px rgba(20,15,10,.9),0 2px 4px rgba(20,15,10,.75),0 6px 24px rgba(20,15,10,.6)';
+const bwCss = `
+.bw{--bg:#F1E9D4;--card:#FAF6EA;--text:#241F19;--white:#FDFBF4;--muted:#7D7263;--line:#DDD3C0;--label:#6B8560;--acc:#E7CD6B;--accl:#E7CD6B;--onacc:#241F19;--hl:#E7CD6B;--tag:rgba(36,31,25,.9);--tagb:rgba(255,255,255,.22);--c1:#B4654A;--c2:#4F6D8A}
+.bw.bwpop{--bg:#0C0F17;--card:#1B2234;--text:#FFFFFF;--white:#FFFFFF;--muted:#9AA4B8;--line:rgba(255,255,255,.1);--label:#FFD43B;--acc:#FFD43B;--accl:#FFD43B;--onacc:#0C0F17;--tag:rgba(27,34,52,.95);--tagb:rgba(255,255,255,.18);--c1:#FF8A3D;--c2:#4DA8FF}
+@keyframes bwSmall{0%,4%{opacity:0;transform:translateY(14px)}9%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes bwBig{0%,14%{opacity:0;transform:scale(.72);filter:blur(8px)}21%{opacity:1;transform:scale(1.04);filter:blur(0)}25%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes bwLate{0%,36%{opacity:0;transform:translateY(14px)}41%,92%{opacity:1;transform:none}100%{opacity:0}}
+.bw .big{position:absolute;left:70px;width:940px;display:flex;justify-content:center}
+.bw .big>div{position:relative}
+.bw .sm{position:absolute;font:600 48px Inter;color:var(--white);letter-spacing:-.5px;white-space:nowrap;text-shadow:${BWSH};animation:bwSmall 2.8s infinite}
+.bw .sm.late{animation-name:bwLate}
+.bw .kw{display:inline-block;font:800 150px/1.04 Inter;letter-spacing:-6px;color:var(--accl);text-shadow:${BWSH};animation:bwBig 2.8s infinite}
+.bw .line{position:absolute;left:50%;transform:translate(-50%,var(--dy,0));display:flex;align-items:baseline;gap:14px;font:600 46px Inter;color:var(--white);white-space:nowrap}
+.bw .line b{font:800 62px Inter;letter-spacing:-2px;color:var(--accl)}
+.bw .line.boxed{background:var(--tag);border:2px solid var(--tagb);border-radius:28px;padding:10px 32px 14px}
+.bw .line:not(.boxed){text-shadow:${BWSH}}
+.bw .tag{display:inline-flex;align-items:center;gap:12px;border-radius:999px;background:var(--tag);border:2px solid var(--tagb);color:var(--white);font:700 34px Inter;letter-spacing:-.5px;white-space:nowrap}
+.bw .dot{width:15px;height:15px;border-radius:99px;display:inline-block}
+.bw .hl{background:linear-gradient(transparent 56%,var(--hl) 56%,var(--hl) 94%,transparent 94%);padding:0 8px;color:var(--text)}
+.bw.bwpop .hl{background:none;padding:0;color:var(--acc)}
+.bw .card{flex:1;height:290px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px 26px}`;
+const bwBar = w => `<div class="abs" style="top:0;left:0;width:1080px;height:8px;background:rgba(0,0,0,.35)"><div style="width:${w}px;height:8px;background:var(--acc)"></div></div>`;
+const bwTheme = (cls, tag, name, pitch, best, swatches) => ({
+  key:'bw' + (cls ? ' ' + cls : ''), tag, name, pitch, best,
+  fonts:'Inter, set tight',
+  captions:'A small white line and one big key word in the accent; each word arrives as you say it',
+  swatches,
+  full:()=>`${person()}${bwBar(380)}
+    <div class="abs" style="top:110px;left:0;width:1080px;display:flex;justify-content:center">
+      <div style="font:800 92px/1.04 Inter;letter-spacing:-3.5px;color:var(--white);text-shadow:${BWSH}">3 parts of<br><span style="color:var(--accl)">every habit</span></div>
+    </div>
+    <div class="abs tag" style="left:60px;top:520px;padding:12px 26px 13px 18px"><span class="dot" style="background:var(--c1)"></span>Coffee</div>
+    <div class="abs tag" style="left:820px;top:520px;padding:12px 26px 13px 18px"><span class="dot" style="background:var(--c2)"></span>Gym</div>
+    <div class="big" style="top:1330px;transform:translateY(-50%)"><div>
+      <span class="sm" style="left:6px;bottom:100%">Every</span><span class="kw">habit</span><span class="sm late" style="right:6px;top:100%">has</span>
+    </div></div>`,
+  split:(pos)=>{ const p = POS[pos]; const below = pos==='below'; return `<div class="abs" style="inset:0;background:var(--bg)"></div>
+    <div class="abs" style="left:0;top:${p.winTop}px;width:1080px;height:${p.winH}px;overflow:hidden;border-radius:${below?'0 0 56px 56px':'56px 56px 0 0'}">${person(p.shift)}</div>
+    ${bwBar(520)}
+    <div class="abs tag" style="top:40px;left:40px;padding:12px 24px 12px 14px;font-size:30px"><span style="background:var(--acc);color:var(--onacc);border-radius:999px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center">2</span>The 3 parts</div>
+    <div class="abs" style="top:${p.panel}px;left:60px;width:960px;height:460px">
+      <div style="display:flex;align-items:baseline;gap:20px">
+        <div style="font:600 44px Inter;color:var(--muted)">Smell</div>
+        <svg width="70" height="30" viewBox="0 0 70 30"><path d="M2 15H62M50 5L64 15L50 25" stroke="currentColor" style="color:var(--muted)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="hl" style="font:800 72px Inter;letter-spacing:-2.5px">Cue</div>
+      </div>
+      <div style="display:flex;gap:24px;margin-top:36px">
+        ${[['Part 1','Cue','the trigger'],['Part 2','Routine','what you do'],['Part 3','Reward','the good feeling']].map(([n,l,sub],k)=>`
+        <div class="card" style="${k===0?'border:3px solid var(--label)':''}">
+          <div style="font:700 28px Inter;color:var(--label)">${n}</div>
+          <div style="font:800 52px Inter;letter-spacing:-1.8px;color:var(--text);margin-top:74px">${l}</div>
+          <div style="font:500 28px Inter;color:var(--muted);margin-top:6px">${sub}</div></div>`).join('')}
+      </div>
+    </div>
+    ${below ? `<div class="line boxed" style="top:${p.capTop}px;--dy:-100%">First, the <b>cue</b></div>`
+            : `<div class="line" style="top:${p.capTop}px">First, the <b>cue</b></div>`}`; },
+});
+const bw = bwTheme('', 'Default · look: bigword', 'Big Word',
+  'Modern and calm. Your video fills the screen, each caption has one big key word, and your points float over the video as dark tags. Cream panels, ink text and a mustard accent, kept flat. Lists can take the whole screen, one line at a time.',
+  'Explainers that should feel modern and confident without being loud', ['#F1E9D4','#241F19','#E7CD6B','#6B8560','#B4654A','#4F6D8A']);
+const bwPop = bwTheme('bwpop', 'look: bigword-pop', 'Big Word Pop',
+  'The same look with dark panels: near-black backgrounds, white text and a bright yellow key word, with brighter colors for your concepts.',
+  'Tech and tips that should feel modern and a little bolder', ['#0C0F17','#1B2234','#FFD43B','#4DA8FF','#FF8A3D','#33D69F']);
+
+const style = document.createElement('style');
+style.textContent = bwCss;
+document.head.appendChild(style);
+
+const phone = (t, html, label) => `<figure class="ph"><div class="frame"><div class="stage ${t.key}">${html}</div></div><figcaption>${label}</figcaption></figure>`;
+document.getElementById('themes').innerHTML = [bw, bwPop].map(t => `
+<section class="theme">
+  <div class="info">
+    <div class="tag">${t.tag}</div>
+    <h2>${t.name}</h2>
+    <p>${t.pitch}</p>
+    <dl>
+      <dt>Good for</dt><dd>${t.best}</dd>
+      <dt>Captions</dt><dd>${t.captions}</dd>
+      <dt>Fonts</dt><dd>${t.fonts}</dd>
+      <dt>Colors</dt><dd><div class="sw">${t.swatches.map(c=>`<span style="background:${c}"></span>`).join('')}</div></dd>
+    </dl>
+  </div>
+  <div class="phones">
+    ${phone(t, t.full(), 'Hook · full face')}
+    ${phone(t, t.split('below'), 'Explaining · panel below')}
+    ${phone(t, t.split('above'), 'Explaining · panel above')}
+  </div>
+</section>`).join('');
+</script>
+</body>
+</html>

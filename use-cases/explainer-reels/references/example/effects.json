@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "fx": "reveal",
+      "start": ["06", "habits", 0, "s", -0.1],
+      "end": ["06", "way", 0, "e", 0.25],
+      "note": "The turn of the reel, 'Habits work the same way': the room dims and the creator stays lit. It takes the place of a punch-in, and sits between two split screens, so it ends before the next panel comes in."
+    },
+    {
+      "fx": "old-way",
+      "start": ["12", "i", 1, "s", -0.1],
+      "end": ["12", "client", 0, "e"],
+      "text": "everything at once",
+      "note": "The old way, in the creator's own words: the words appear above the head and a thin line crosses them out. Captions hide by themselves meanwhile, and the scene draws nothing above the head (FX.oldWay in plan.ts)."
+    }
+  ]
+}

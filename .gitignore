@@ -1,0 +1,28 @@
+# --- Your own content: stays on your computer, never committed ---
+profile/*
+!profile/README.md
+!profile/example-profile.md
+raw/*
+!raw/_inbox/
+raw/_inbox/*
+!raw/_inbox/README.md
+generated-output/*
+!generated-output/README.md
+
+# --- Hidden work files, downloads and installed tools ---
+.work/
+.cache/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+
+# --- Personal Claude settings ---
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# --- System files ---
+.DS_Store
+Thumbs.db
+desktop.ini

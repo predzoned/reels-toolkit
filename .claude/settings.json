@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(uv --version)",
+      "Bash(uv run --no-project --python 3.12 setup/setup.py status)",
+      "Bash(uv run --no-project --python 3.12 setup/setup.py check *)",
+      "Bash(uv run --no-project --python 3.12 setup/setup.py finish)",
+      "Bash(uv run --no-project --python 3.12 core/scripts/creator_profile.py *)",
+      "Bash(uv run python core/scripts/new_reel.py *)",
+      "Bash(uv run python core/scripts/prepare_reel.py *)",
+      "Bash(uv run python core/scripts/transcribe.py *)",
+      "Bash(uv run python core/scripts/segments.py *)",
+      "Bash(uv run python core/scripts/prep_aroll.py *)",
+      "Bash(uv run python core/scripts/captions.py *)",
+      "Bash(uv run python core/scripts/frames.py *)",
+      "Bash(uv run python core/scripts/app.py *)",
+      "Bash(uv run python core/scripts/render.py *)",
+      "Bash(uv run python core/scripts/make_sheet.py *)",
+      "Bash(uv run python .claude/skills/write-explainer-reel-script/scripts/check_script.py *)",
+      "PowerShell(uv --version)",
+      "PowerShell(uv run --no-project --python 3.12 setup/setup.py status)",
+      "PowerShell(uv run --no-project --python 3.12 setup/setup.py check *)",
+      "PowerShell(uv run --no-project --python 3.12 setup/setup.py finish)",
+      "PowerShell(uv run --no-project --python 3.12 core/scripts/creator_profile.py *)",
+      "PowerShell(uv run python core/scripts/new_reel.py *)",
+      "PowerShell(uv run python core/scripts/prepare_reel.py *)",
+      "PowerShell(uv run python core/scripts/transcribe.py *)",
+      "PowerShell(uv run python core/scripts/segments.py *)",
+      "PowerShell(uv run python core/scripts/prep_aroll.py *)",
+      "PowerShell(uv run python core/scripts/captions.py *)",
+      "PowerShell(uv run python core/scripts/frames.py *)",
+      "PowerShell(uv run python core/scripts/app.py *)",
+      "PowerShell(uv run python core/scripts/render.py *)",
+      "PowerShell(uv run python core/scripts/make_sheet.py *)",
+      "PowerShell(uv run python .claude/skills/write-explainer-reel-script/scripts/check_script.py *)",
+      "Edit(/.work/**/*.tsx)",
+      "Edit(/.work/**/*.ts)",
+      "Edit(/.work/**/*.json)",
+      "Edit(/raw/_inbox/*.md)",
+      "Edit(/generated-output/*/post-captions.txt)",
+      "Bash(uv run python core/scripts/check_cut.py *)",
+      "PowerShell(uv run python core/scripts/check_cut.py *)",
+      "Bash(uv run python core/scripts/effects.py *)",
+      "PowerShell(uv run python core/scripts/effects.py *)",
+      "Bash(uv run --no-project --python 3.12 setup/setup.py check)",
+      "PowerShell(uv run --no-project --python 3.12 setup/setup.py check)"
+    ],
+    "ask": [
+      "Edit(/.work/**/remotion.config.*)",
+      "Edit(/.work/**/package.json)",
+      "Edit(/.work/**/node_modules/**)"
+    ]
+  },
+  "enabledPlugins": {
+    "remotion@remotion": true
+  },
+  "extraKnownMarketplaces": {
+    "remotion": {
+      "source": {
+        "source": "github",
+        "repo": "remotion-dev/claude-code-plugin"
+      }
+    }
+  }
+}

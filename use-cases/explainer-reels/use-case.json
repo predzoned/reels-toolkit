@@ -1,0 +1,14 @@
+{
+ "name": "Explainer reels",
+ "about": "One person explaining a topic to the camera",
+ "default_look": "bigword",
+ "default_dark_look": "bigword-pop",
+ "parts": {
+  "layout": {"file": "layout.ts", "export": "layout", "imports": ["../lib", "../parts", "../layout-kit"]}
+ },
+ "renamed_looks": {"paper": "bigword", "clean": "bigword", "bigword-clean": "bigword", "pop": "bigword-pop"},
+ "part_names": {
+  "layout": {"split": "bigword"},
+  "captions": {"big-word": "bigword"}
+ }
+}

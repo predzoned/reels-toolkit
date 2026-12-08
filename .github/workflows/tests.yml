@@ -1,0 +1,34 @@
+# The toolkit's own tests: code style (Biome), the reel code (Vitest), the scripts (pytest) and the layers of AGENTS.md
+# (tests/architecture.test.ts). What a look draws is checked by looks.yml.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v10.4.2 # it publishes only full versions, no v10
+      - name: Install
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          uv sync --locked
+      - name: Code style
+        run: npx biome ci .
+      - name: Reel code and layers
+        run: npx vitest run
+      - name: Scripts
+        run: uv run pytest

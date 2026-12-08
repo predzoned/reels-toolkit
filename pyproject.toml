@@ -1,0 +1,36 @@
+[project]
+name = "reels-toolkit"
+version = "2.0.0"
+description = "Python tools for reels-toolkit: speech-to-text, pause cutting, frame picking, music, video effects. Installed by /setup."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "faster-whisper>=1.1",
+  # Newer PyAV builds for Apple Silicon need macOS 14; 14.1 runs on macOS 11 and later.
+  "av>=14.1,<14.2 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "opencv-python-headless>=4.9,<4.11",
+  "numpy",
+  "scipy",
+  # Draws the words in the video effects (core/scripts/effects.py)
+  "pillow>=10.4",
+]
+
+# For working on the toolkit only (tests). Creators never get these: setup runs `uv sync --no-dev`.
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["core", "use-cases", "setup", ".claude/skills"]
+pythonpath = ["core/scripts", "core/scripts/tests"]
+addopts = "-q --import-mode=importlib"
+
+[tool.uv]
+package = false
+# onnxruntime only powers faster-whisper's optional voice filter, which this toolkit doesn't use
+# (it finds speech itself), and it has no Intel Mac builds. Leave it out.
+override-dependencies = ["onnxruntime ; sys_platform == 'never'"]
+# The lock must have ready-made builds for every computer the toolkit supports.
+required-environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]

@@ -1,0 +1,11 @@
+{
+ "duration": 8.4,
+ "timeline": [{"clip": "01", "start": 0, "end": 3.6}, {"clip": "02", "start": 3.6, "end": 8.4}],
+ "words": [],
+ "captions": [
+  {"s": 0.3, "e": 1.5, "words": [{"text": "One", "s": 0.3, "e": 0.5}, {"text": "small", "s": 0.55, "e": 0.85}, {"text": "change", "s": 0.9, "e": 1.4}]},
+  {"s": 1.6, "e": 3.5, "words": [{"text": "makes", "s": 1.6, "e": 1.8}, {"text": "everything", "s": 1.85, "e": 2.3}, {"text": "easier.", "s": 2.35, "e": 2.8}]},
+  {"s": 4.0, "e": 5.4, "words": [{"text": "First,", "s": 4.0, "e": 4.3}, {"text": "pick", "s": 4.4, "e": 4.7}, {"text": "one.", "s": 4.8, "e": 5.2}]},
+  {"s": 5.5, "e": 8.3, "words": [{"text": "Then", "s": 5.5, "e": 5.8}, {"text": "keep", "s": 5.9, "e": 6.2}, {"text": "going.", "s": 6.3, "e": 6.8}]}
+ ]
+}
