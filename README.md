@@ -86,6 +86,10 @@ parts, and `look-preview/` (copy the shape of `explainer-reels`). Then add a ski
 `prepare_reel.py <reel> --use-case <name>`. Reuse from core rather than copying: `Captions`, `Progress`,
 `SoundLayer`, `CoverFrame`, `EndCard`, `T()` and the other helpers in `lib.ts`, the icons, UI pieces and scripts.
 
+## Security
+How to report a problem in private, and what to know about looks from others and the preview on your network:
+`SECURITY.md`.
+
 ## Licensing
 The toolkit's code is under the MIT License (see `LICENSE`).
 
