@@ -1,0 +1,16 @@
+name: An idea
+description: Something you'd like the toolkit to do.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Say what you can't do today, and what you'd do with it.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: An example
+      description: A reel, screenshot or link that shows what you mean. Leave it empty if you have none.

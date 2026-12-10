@@ -70,7 +70,8 @@ Something not working? Type `/check`.
   list in sync.
 - `docs/`: the beginner's guide and its pictures. `core/references/looks.md`: every look setting.
   `core/references/look-parts.md`: what is in a look's folder, and how to make a new layout, caption style, cover, end card or graphics.
-- `.github/`: the checks every pull request gets (`tests.yml`, and `looks.yml` with `look_check.py`), and the pull request template.
+- `.github/`: the checks every pull request gets (`tests.yml`, and `looks.yml` with `look_check.py`), and the pull request
+  and issue templates.
 - Tests: `npm test` (Vitest for the reel code and the layers in `tests/architecture.test.ts`, pytest for the scripts) and
   `npm run check` (Biome). Each test sits in a `tests` folder next to what it tests: `src/lib.ts` -> `src/tests/lib.test.ts`,
   `scripts/looks.py` -> `scripts/tests/test_looks.py`. They are for working on the toolkit: `/setup` doesn't install them.
@@ -85,6 +86,9 @@ one use case, so it also needs `use-case.json` (its default looks), `looks/<key>
 parts, and `look-preview/` (copy the shape of `explainer-reels`). Then add a skill in `.claude/skills/` (copy the shape of `edit-explainer-reel`) that runs
 `prepare_reel.py <reel> --use-case <name>`. Reuse from core rather than copying: `Captions`, `Progress`,
 `SoundLayer`, `CoverFrame`, `EndCard`, `T()` and the other helpers in `lib.ts`, the icons, UI pieces and scripts.
+
+## Report a problem or help out
+How to report something that isn't working, send an idea, share a look or change the code: `CONTRIBUTING.md`.
 
 ## Security
 How to report a problem in private, and what to know about looks from others and the preview on your network:
