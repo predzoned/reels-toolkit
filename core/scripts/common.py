@@ -101,6 +101,12 @@ def save_json(obj, path, indent=1):
         json.dump(obj, f, ensure_ascii=False, indent=indent)
 
 
+def reel_kind(reel):
+    """The use case a reel was set up with (prepare_reel.py keeps it in .work/<reel>/.use-case), or None before that."""
+    path = os.path.join(WORK, reel, '.use-case')
+    return open(path, encoding='utf-8').read().strip() if os.path.exists(path) else None
+
+
 def link_or_copy(src, dst):
     """The same file in a second place without taking more room, or a copy where the drive can't do that."""
     if os.path.exists(dst):

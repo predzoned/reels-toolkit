@@ -19,6 +19,7 @@ Open the `reels-toolkit` folder in the Claude desktop app, and type these in the
 | 7 | Post it yourself | Never posts anything for you |
 
 Skip step 1 and your reel uses Big Word, the look in the first picture below. You can design your own any time later.
+Promoting an app? The steps are the same, with [other words in steps 2 and 4](#promoting-an-app).
 
 ## Filming tips
 - **Hold the phone upright**, at eye level.
@@ -45,6 +46,11 @@ you the words **and** a list of what to film:
 | **Small scenes** | 5 to 8 seconds each: hands, a messy table, a phone lighting up. Hold the phone upright |
 | **Only your voice** | a voice recording works too, if you don't want to be on camera for a part |
 
+![The Spotlight look: talking with a title, the app in a phone, the cover and the end card](../use-cases/app-promotion-reels/looks/spotlight/preview.jpg)
+
+Ads have their own look, **Spotlight**: dark, with one light on your app and yellow for the key words. Your explainers keep theirs. Want
+another one? Say "design a look for my app ads".
+
 Copy it all into `raw/_inbox` and say "edit my app ad". Before you post, turn on the switch that says it's your own product or a paid
 post: Claude tells you which one.
 
@@ -65,7 +71,7 @@ post: Claude tells you which one.
 ## What you can make your own
 All of this together is called your **look**. `/design-look` helps you choose, and everything mixes with everything.
 
-**Layout:** where you and the graphics go.
+**Layout:** where you and the graphics go (explainers only: in an ad, the app decides).
 
 ![The three layouts: split, floating-card and corner, each while talking and while showing something](pictures/layouts.jpg)
 

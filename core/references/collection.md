@@ -1,7 +1,7 @@
 # The collection: everything a reel can reuse
 
 One list of what is ready to use, and the moment each piece is for. Read it while planning the beats (step 5 of
-`edit-explainer-reel`) and look here before drawing anything new. How each piece looks and behaves is in the file
+`edit-explainer-reel`, step 4 of `edit-app-promotion-reel`) and look here before drawing anything new. How each piece looks and behaves is in the file
 named next to it.
 
 ## How a piece gets picked
@@ -69,6 +69,9 @@ case's `AdGraphics.tsx`, with the moment for each in its `style.md`.
 Finished scenes in `use-cases/explainer-reels/references/example/`. Copy the pattern, never the words: hook, intro,
 analogy, concept mapping (`Scenes1.tsx`); story, what went wrong, the fix, key takeaway, right or wrong place,
 planning questions, hand-drawn tip, poll and sign-off (`Scenes2.tsx`).
+
+For ads, a whole one in `use-cases/app-promotion-reels/references/example/`: the trouble, the reveal, two callouts, before and
+after, the ask.
 
 ## Building blocks
 For a scene nothing above covers. All of them follow the reel's look.

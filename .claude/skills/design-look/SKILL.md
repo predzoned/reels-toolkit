@@ -89,7 +89,7 @@ What makes three good drafts:
 - **A name that says the feel** ("Warm Studio"), and a folder name to match (`warm-studio`). Not a brand's name, and not
   one from the `looks` list.
 - **A note under the settings**, one to three lines in the creator's own words: the feel, how busy the graphics should
-  be, what to avoid. `edit-explainer-reel` follows it when it designs scenes.
+  be, what to avoid. The edit skill follows it when it designs scenes.
 
 If the command says FIX, correct the draft with the color it suggests. If that changes a brand color, tell the creator
 why before you show the picture.

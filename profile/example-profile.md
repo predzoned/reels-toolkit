@@ -13,6 +13,7 @@ script_language: English
 # Or bigword-pop (Big Word Pop: the same look with dark panels and brighter colors),
 # or the folder name of your own look in profile/looks (see core/references/looks.md).
 # See use-cases/explainer-reels/references/looks-preview.html
+# This is for explainers. App ads use their own default, Spotlight, unless you ask for another look for that ad.
 look:
 # Where explanation graphics go by default: below your face, or above it (your video moves down)
 panel: below

@@ -7,13 +7,21 @@ technical: use plain words, keep answers short, ask one question at a time.
 1. `/setup` once per computer; `/check` any time something seems broken. Until setup is done, run nothing else.
 2. Look (optional, any time): skill `design-look` makes the creator's own look in a short chat with pictures. Skill
    `share-look` offers it to everyone as a pull request.
-3. Script: skill `write-explainer-reel-script`. Scripts are saved in `raw/_inbox/`.
-4. Edit: the creator drops clips in `raw/_inbox/`, then skill `edit-explainer-reel` makes the reel folder, builds
+3. Script: the skill for that kind of reel (table below). Scripts are saved in `raw/_inbox/`.
+4. Edit: the creator drops clips in `raw/_inbox/`, then the edit skill makes the reel folder, builds
    the reel, opens the preview (Remotion Studio), and renders only when the creator says so. It can add four calm
    face-tracking video effects (`core/references/effects.md`). Everything a reel can reuse is listed in
    `core/references/collection.md`.
-5. App ads: skill `write-app-promotion-script` (story, flow and feel, teleprompter and shot list), then skill
-   `edit-app-promotion-reel`, with screen recordings, filmed scenes and voice recordings next to the clips.
+
+### Which kind of reel
+| Kind (`use-cases/`) | The viewer should | Script | Edit | Footage |
+|---|---|---|---|---|
+| `explainer-reels` | learn something, even when an app is mentioned | `write-explainer-reel-script` | `edit-explainer-reel` | the creator talking |
+| `app-promotion-reels` | try an app, website or tool | `write-app-promotion-script` | `edit-app-promotion-reel` | that, plus screen recordings, filmed scenes and voice recordings |
+
+- New clips: the script tells. One with a **Shot list** is an app ad. Without a script, or when it isn't clear, ask.
+- A reel that exists keeps its kind: `new_reel.py list` shows it. Use that kind's edit skill for every change.
+- Clips for two reels in the inbox: ask which files belong together, and do one reel at a time.
 
 ## Folders
 | Path | What | In git |
@@ -83,10 +91,11 @@ line that's too slow), fix it, then work out why it happened, so the next reel g
 - **A toolkit bug** (the cut, the captions, the music): fix the script in `core/` so it can't happen again, and
   add one line to `core/references/gotchas.md` when it took a while to find.
 - **A lesson for any reel** (a card that repeats the spoken line, a word shown twice): add one short rule where
-  it belongs, `.claude/skills/edit-explainer-reel/SKILL.md` for steps and checks (`edit-app-promotion-reel` for what only ads need), or the use case's `style.md` for
-  how scenes look and sound. When a check could catch it, add the check (as `check_cut.py` does).
+  it belongs: `.claude/skills/edit-explainer-reel/SKILL.md` for steps and checks (the ad skill uses them too;
+  `edit-app-promotion-reel` for what only ads need), or the use case's `style.md` for how scenes look and sound. When a check could catch it, add the check (as `check_cut.py` does).
 - **Only this creator's taste**: put it in `profile/profile.md` (caption spelling under "Captions on screen",
   the look and panel position in the settings, how their own look should feel in its `look.md` in `profile/looks/`).
+- **A fact about an app** (its price, its name, what it can't do): correct it in `profile/apps/<app>.md` too.
 Update an existing rule instead of adding a near-copy, and drop one that a later fix contradicts. The toolkit
 is shared, so rules there are general, with generic examples, never the creator's words or topics. Tell the
 creator in one or two lines what you changed.

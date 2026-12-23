@@ -36,7 +36,8 @@ Set up reels-toolkit on this computer. The user may not be technical: plain word
 7. **Finish:** `uv run --no-project --python 3.12 setup/setup.py finish`. If it lists missing pieces, say which,
    and that `/setup` can be run again. If it's done, end with what to do next:
    - Ask for a script, for example "write a script about <topic>".
-   - After filming, put the clips in `raw/_inbox` and say "edit my new clips".
+   - Have an app to promote? Say "write an ad for my app".
+   - After filming, put the clips in `raw/_inbox` and say "edit my new clips" (or "edit my app ad").
    - For a look of their own, type `/design-look` (any time).
    - `docs/your-first-reel.md` shows the steps, filming tips and choices, with pictures.
    Your profile (name, style, colors) is asked the first time a workflow needs it.

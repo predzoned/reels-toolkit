@@ -29,7 +29,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import AUDIO_EXT, IMAGE_EXT, INBOX, OUT, RAW, REEL_W, SIDES_KEPT, SOFT, VIDEO_EXT, WORK, kept_width, probe, stretch  # noqa: E402
+from common import AUDIO_EXT, IMAGE_EXT, INBOX, OUT, RAW, REEL_W, SIDES_KEPT, SOFT, VIDEO_EXT, WORK, kept_width, probe, reel_kind, stretch  # noqa: E402
 
 SKIP = {'readme.md', '.ds_store', 'thumbs.db', 'desktop.ini', '.gitkeep'}
 
@@ -215,7 +215,7 @@ def cmd_list():
     rows = []
     for r in reels:
         clips = [f for f in os.listdir(os.path.join(RAW, r)) if os.path.splitext(f)[1].lower() in VIDEO_EXT + AUDIO_EXT]
-        rows.append({'reel': r, 'clips': len(clips), 'script': os.path.exists(os.path.join(RAW, r, 'script.md')),
+        rows.append({'reel': r, 'kind': reel_kind(r), 'clips': len(clips), 'script': os.path.exists(os.path.join(RAW, r, 'script.md')),
                      'work_started': os.path.isdir(os.path.join(WORK, r)),
                      'rendered': os.path.exists(os.path.join(OUT, r, 'reel.mp4'))})
     print(json.dumps(rows, indent=1) if rows else 'No reels yet.')

@@ -59,7 +59,7 @@ The first workflow that needs it asks the creator these questions, one at a time
 6. who watches (the audience)
 7. their standard intro and sign-off
 8. the look (show `use-cases/explainer-reels/references/looks-preview.html`; Big Word is the default, and
-   `design-look` can make one of their own, now or later)
+   `design-look` can make one of their own, now or later). It is for explainers: app ads use Spotlight by themselves
 9. whether graphics go below or above their face by default
 
 Everything else can be filled in later.

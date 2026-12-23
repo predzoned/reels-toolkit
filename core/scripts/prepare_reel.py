@@ -26,7 +26,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import AUDIO_EXT, CACHE, CORE, IS_WIN, LUTS, MUSIC, MUSIC_PICKS, NODE_MODULES, RAW, ROOT, VIDEO_EXT, WORK, ffmpeg, link_or_copy, luts, run, save_json  # noqa: E402
+from common import AUDIO_EXT, CACHE, CORE, IS_WIN, LUTS, MUSIC, MUSIC_PICKS, NODE_MODULES, RAW, ROOT, VIDEO_EXT, WORK, ffmpeg, link_or_copy, luts, reel_kind, run, save_json  # noqa: E402
 import creator_profile  # noqa: E402
 import footage  # noqa: E402
 import looks  # noqa: E402
@@ -113,9 +113,12 @@ def main():
     if not os.path.isdir(src):
         sys.exit(f'no reel folder raw/{name}')
     W = os.path.join(WORK, name)
-    use_case_file = os.path.join(W, '.use-case')
-    try:  # once set up, a reel keeps its kind
-        use_case = looks.the_use_case(a.use_case or (open(use_case_file, encoding='utf-8').read().strip() if os.path.exists(use_case_file) else None))
+    kind = reel_kind(name)
+    if kind and a.use_case and a.use_case != kind and not a.refresh_app:  # its scenes and look are made for its kind
+        sys.exit(f'{name} is set up as {kind}, not {a.use_case}: edit it with the skill for {kind}. To start over as the other kind, add --refresh-app '
+                 '(that throws away the scenes made for it).')
+    try:
+        use_case = looks.the_use_case(a.use_case or kind)
     except ValueError as e:
         sys.exit(f'--use-case: {e}')
     if not os.path.exists(os.path.join(NODE_MODULES, 'remotion')):

@@ -27,6 +27,8 @@ The cutting, captions, preview and rendering are the same as for an explainer, s
   `uv run python core/scripts/new_reel.py add <reel> --screens "<file>=<name>"`
 - Something on the shot list is missing? Say which line it was for and what you can do without it (the creator's face, a card,
   another part of a recording). Ask for it only when the ad doesn't work without it: the app itself always has to be seen.
+- **An existing ad** (to change or re-render): `uv run python core/scripts/new_reel.py list`, and confirm which one. Its `kind` is
+  `explainer-reels`? Go on with skill `edit-explainer-reel`.
 - No script? Ask for the app, the one ask, and who made it (with the disclosure), or offer skill `write-app-promotion-script`.
 
 ## 2. Set up, and look at everything

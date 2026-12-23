@@ -30,7 +30,7 @@ choose.
 Type `/design-look`, or say "design my own look". Send a link, screenshots or a short screen recording of a reel you like
 (if a link won't open, screenshots always work), or answer three quick questions. Claude shows three looks as pictures, changes the one you pick until you like
 it, and saves it for your next reels. You can mix three layouts, four caption styles and your own colors and font, and have
-more than one look. Want something that isn't there? Claude can build a new layout, caption style or cover for your look. Without one, your reels use Big Word. [See the choices](docs/your-first-reel.md#what-you-can-make-your-own).
+more than one look. Want something that isn't there? Claude can build a new layout, caption style or cover for your look. Without one, your explainers use Big Word and your app ads use Spotlight. [See the choices](docs/your-first-reel.md#what-you-can-make-your-own).
 
 ### Share your look
 Type `/share-look`. Claude checks your look, makes a preview picture, and after your OK opens a pull request. It always has the
@@ -89,10 +89,15 @@ Something not working? Type `/check`.
 Create `use-cases/<name>/` with `remotion/src/Reel.tsx` (required; it takes the `ReelProps` from
 `core/remotion/src/schema.ts`), any scene files, and `references/style.md` (what makes that kind of
 reel work). Every look belongs to
-one use case, so it also needs `use-case.json` (its default looks), `looks/<key>/` with at least a default look that has every
-part (core's four and the use case's own), and `look-preview/` (copy the shape of `explainer-reels`). Then add a skill in `.claude/skills/` (copy the shape of `edit-explainer-reel`) that runs
-`prepare_reel.py <reel> --use-case <name>`. Reuse from core rather than copying: `Captions`, `Progress`,
-`SoundLayer`, `CoverFrame`, `EndCard`, `T()` and the other helpers in `lib.ts`, the icons, UI pieces and scripts.
+one use case, so it also needs `use-case.json` (its default look, and what its looks' parts may import: `shares`), `looks/<key>/`
+with at least a default look that has every part (core's four and the use case's own), and `look-preview/`. `app-promotion-reels` is
+the shape to copy: it builds on core and on the explainer's edit skill, and adds only what is different.
+
+Then add its skills in `.claude/skills/`: one that writes the script, and one that runs `prepare_reel.py <reel> --use-case <name>`.
+Add a row to "Which kind of reel" in `AGENTS.md`, and a part to `docs/your-first-reel.md`. Reuse from core rather than copying:
+`Captions`, `Progress`, `SoundLayer`, `CoverFrame`, `EndCard`, `T()` and the other helpers in `lib.ts`, other footage
+(`footage.tsx`), the plain graphics (`base-graphics.tsx`), the look previews (`look-kit.tsx`), the sample reel (`sample_reel.py`),
+the icons, UI pieces and scripts.
 
 ## Report a problem or help out
 How to report something that isn't working, send an idea, share a look or change the code: `CONTRIBUTING.md`.

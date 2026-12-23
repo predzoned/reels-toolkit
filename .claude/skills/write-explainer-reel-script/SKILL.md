@@ -1,7 +1,7 @@
 ---
 name: write-explainer-reel-script
 description: >-
-  Writes a ready-to-film script for a short explainer reel (TikTok, Reels, Facebook), where the creator explains a topic on camera, in the creator's own voice and language (the profile's script language: English, Taglish or another), and saves the teleprompter, post captions and hashtags to raw/_inbox for the edit step. Works in short stops the creator approves one at a time, and opens every script with a 3-2-1 hook ("3 steps", "2 types" or "1 thing"). Use whenever the user asks for a script, gives a topic to film, wants "something to film", or wants a script or hook fixed, shortened or rewritten, even if they never say "script".
+  Writes a ready-to-film script for a short explainer reel (TikTok, Reels, Facebook), where the creator explains a topic on camera, in the creator's own voice and language (the profile's script language: English, Taglish or another), and saves the teleprompter, post captions and hashtags to raw/_inbox for the edit step. Works in short stops the creator approves one at a time, and opens every script with a 3-2-1 hook ("3 steps", "2 types" or "1 thing"). Use whenever the user asks for a script, gives a topic to film, wants "something to film", or wants a script or hook fixed, shortened or rewritten, even if they never say "script". Not for promoting an app: that is write-app-promotion-script.
 ---
 
 # Write an explainer reel script
