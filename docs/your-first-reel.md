@@ -29,6 +29,8 @@ Skip step 1 and your reel uses Big Word, the look in the first picture below. Yo
 - **Smile at the camera for a second before you start and after you finish.** Those moments make good covers.
 - **Copy the original files to your computer.** Chat apps shrink videos, and they come out blurry.
 - **Stay under 3 minutes** if you post on Instagram.
+- **Normal color mode is the easiest.** If your camera films in a flat "log" mode (D-Log, S-Log ...), say so
+  and which camera: Claude gets the camera maker's file that turns the colors back to normal.
 
 Only videos of you talking work for now. Screen recordings and extra footage come later.
 

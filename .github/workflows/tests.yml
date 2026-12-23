@@ -26,6 +26,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           uv sync --locked
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Code style
         run: npx biome ci .
       - name: Reel code and layers

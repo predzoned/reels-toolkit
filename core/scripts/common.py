@@ -20,6 +20,7 @@ CORE = os.path.join(ROOT, 'core')
 MODELS = os.path.join(CORE, 'models')  # face finder and person cut-out (see NOTICE.md there)
 FONTS = os.path.join(CORE, 'fonts')    # the two serif fonts for words in video effects
 PROFILE = os.path.join(ROOT, 'profile', 'profile.md')
+LUTS = os.path.join(ROOT, 'profile', 'luts')  # the creator's camera conversion files, <name>.cube (see footage_color)
 RAW = os.path.join(ROOT, 'raw')
 INBOX = os.path.join(RAW, '_inbox')
 OUT = os.path.join(ROOT, 'generated-output')
@@ -157,9 +158,10 @@ def rotation(stream):
 
 
 def probe(path):
-    """Width, height (after rotation), duration, audio yes/no and the creation time tags of a video."""
+    """Width, height (after rotation), duration, audio yes/no, the creation time tags and the colors (matrix: the
+    color math, None when the file doesn't say; range: tv or pc) of a video."""
     out = run([ffprobe(), '-v', 'error', '-show_entries',
-               'stream=codec_type,width,height:stream_side_data=rotation:stream_tags=rotate:format=duration:format_tags',
+               'stream=codec_type,width,height,color_space,color_range:stream_side_data=rotation:stream_tags=rotate:format=duration:format_tags',
                '-of', 'json', path], capture_output=True).stdout
     j = json.loads(out or '{}')
     v = next((s for s in j.get('streams', []) if s.get('codec_type') == 'video'), {})
@@ -168,8 +170,42 @@ def probe(path):
     if rot in (90, 270):
         w, h = h, w
     fmt = j.get('format', {})
+    matrix = v.get('color_space')
     return {'width': w, 'height': h, 'duration': float(fmt.get('duration', 0) or 0),
-            'audio': any(s.get('codec_type') == 'audio' for s in j.get('streams', [])), 'tags': fmt.get('tags', {})}
+            'audio': any(s.get('codec_type') == 'audio' for s in j.get('streams', [])), 'tags': fmt.get('tags', {}),
+            'matrix': matrix if matrix and matrix not in ('unknown', 'unspecified') else None,
+            'range': 'pc' if v.get('color_range') == 'pc' else 'tv'}
+
+
+def luts():
+    """The names of the creator's camera conversion files (profile/luts/<name>.cube)."""
+    return sorted(f[:-5] for f in os.listdir(LUTS) if f.lower().endswith('.cube')) if os.path.isdir(LUTS) else []
+
+
+def filter_path(path):
+    """A file path written so an ffmpeg filter reads it as one value: escaped once for the option (':' of a
+    Windows drive) and once more for the filter list (',' and spaces)."""
+    one = re.sub(r"([\\':])", r'\\\1', path.replace('\\', '/'))
+    return re.sub(r"([\\'\[\],;\s])", r'\\\1', one)
+
+
+def footage_color(clip):
+    """(ffmpeg filter, tag for file names) that turns a clip filmed in a camera's flat log mode (D-Log, S-Log ...)
+    into normal colors, with the conversion file this reel was set up with (prepare_reel.py --lut keeps it in
+    .work/<reel>/lut/). ('', '') when the reel has none: the clip's colors are already normal.
+    The clip goes to RGB with its own color math, through the conversion file, and back as BT.709: the
+    conversion's job, not a grade, so it comes before video_grade."""
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(clip))), 'lut')  # .work/<reel>/clips/01.mov
+    cube = next((f for f in sorted(os.listdir(folder)) if f.lower().endswith('.cube')), None) if os.path.isdir(folder) else None
+    if not cube:
+        return '', ''
+    p = probe(clip)
+    matrix = {'bt2020nc': 'bt2020', 'bt2020c': 'bt2020', 'bt470bg': 'bt470'}.get(p['matrix'], p['matrix'] or 'bt709')  # ffprobe's names -> scale's
+    flags = 'flags=accurate_rnd+full_chroma_int'
+    return (f"scale=in_color_matrix={matrix}:in_range={p['range']}:{flags}+full_chroma_inp,format=rgb48le,"
+            f"lut3d=file={filter_path(os.path.join(folder, cube))}:interp=tetrahedral,"
+            f'scale=out_color_matrix=bt709:out_range=tv:{flags},format=yuv420p10le',
+            '_lut-' + re.sub(r'[^A-Za-z0-9-]', '-', cube[:-5]))
 
 
 REEL_W = 1080

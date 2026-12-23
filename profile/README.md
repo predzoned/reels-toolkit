@@ -9,4 +9,8 @@ They stay on your computer unless you ask to share one (`/share-look`).
 `fonts/` is for fonts of your own: put the `.ttf` or `.otf` files there, then ask Claude to use them in your look. Check that
 the font's license allows videos you post.
 
+`luts/` holds your camera maker's conversion files (`.cube`), if you film in a flat "log" mode like D-Log. Claude
+asks which mode each reel was filmed in and turns the colors back to normal. They are the maker's files, so they stay
+on your computer and are never shared.
+
 `example-profile.md` shows the shape, if you'd rather fill it in yourself.

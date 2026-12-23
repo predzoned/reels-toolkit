@@ -48,6 +48,15 @@ reels' videos in `raw/`, `.work/` or `generated-output/` unless the creator asks
   look. If the creator wants another look for this reel only, add `--look <key>` (remembered
   for later runs; `uv run --no-project --python 3.12 core/scripts/creator_profile.py looks` lists them, their own too).
   It also prints a note when a profile setting overrides the look's own colors or caption case; mention it once.
+- **Log footage.** Clips filmed in a camera's flat log mode (D-Log, D-Log M, D-Log2, S-Log, V-Log ...) look grey and
+  washed out, and the file doesn't say which mode was used. When `prepare_reel.py` prints "colors: as filmed" and
+  lists conversion files, ask once which mode these clips were filmed in (Normal, or one of the list), and for a
+  log mode run it again with `--lut <name>` (remembered for later runs; `--lut none` undoes it). When the framing
+  frame below looks grey and flat and `profile/luts/` has no file for it, ask which camera and mode. Each camera
+  has its own official conversion file to Rec.709 from its maker (DJI: dji.com/lut; take the plain one, not
+  "vivid"). Ask before downloading it (file name, where from, size), save it as
+  `profile/luts/<camera>-<mode>.cube` (e.g. `pocket4p-dlog2.cube`), then use `--lut`. The conversion only gives back
+  the colors the camera was made to show, so it isn't a grade: `video_grade` still decides the rest.
 - Look at one mid-clip frame per shoot to check the framing against `use-cases/explainer-reels/references/style.md` §1
   (`uv run python core/scripts/frames.py grab <reel> 01_0020`, then view `.work/<reel>/app/public/cands/01_0020.jpg`).
   Do this for every clip that gets cropped at the sides (wide, square, wider than 9:16), and tell the creator if
@@ -66,7 +75,9 @@ reels' videos in `raw/`, `.work/` or `generated-output/` unless the creator asks
   map of the takes. Run `segments.py`, remove every earlier take from `segments.json` so the last full take of
   each line stays, then `uv run python core/scripts/transcribe.py <reel> --kept`. It transcribes only what is
   kept, so no caption can land on a cut take, and `transcript_fixed.json` holds only the kept words. Don't run
-  `segments.py` again after that: it would bring the cut takes back.
+  `segments.py` again after that: it would bring the cut takes back. Then listen to each kept range on its own
+  (transcribe that stretch alone): a false start right before its retake ("So the first thing is…" then the full
+  line) hides inside one transcript of both, so only a range-by-range read shows it. Cut the false start.
 
 ## 4. Cut pauses, build the a-roll, captions
 - In this order: `uv run python core/scripts/segments.py <reel>`, `uv run python core/scripts/prep_aroll.py <reel>`,

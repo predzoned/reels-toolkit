@@ -17,7 +17,7 @@ import numpy as np
 
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
-from common import work_dir, ffmpeg, haar, imread, imwrite  # noqa: E402
+from common import footage_color, work_dir, ffmpeg, haar, imread, imwrite  # noqa: E402
 from person import crop_916  # noqa: E402
 cmd, W = sys.argv[1], work_dir(sys.argv[2])
 CANDS = f'{W}/app/public/cands'
@@ -27,7 +27,8 @@ EYE = haar('haarcascade_eye.xml')
 SMILE = haar('haarcascade_smile.xml')
 import creator_profile  # noqa: E402
 GRADE = creator_profile.video_filter()
-COLOR = f',{GRADE}' if GRADE else ''
+with_comma = lambda f: f',{f}' if f else ''  # noqa: E731  an optional filter added to a filter list
+COLOR = with_comma(GRADE)
 
 
 def clip_path(k):
@@ -55,7 +56,7 @@ if cmd == 'scan':
     for p in sorted(glob.glob(f'{W}/clips/*')):
         k = os.path.basename(p).split('.')[0]
         if not glob.glob(f'{W}/scan/{k}_*.jpg'):
-            subprocess.run([ffmpeg(), '-v', 'error', '-y', '-i', p, '-vf', f'fps=4,{crop_916(p)[0]},scale=540:960', '-q:v', '4', f'{W}/scan/{k}_%04d.jpg'], check=True)
+            subprocess.run([ffmpeg(), '-v', 'error', '-y', '-i', p, '-vf', f'fps=4,{crop_916(p)[0]},scale=540:960' + with_comma(footage_color(p)[0]), '-q:v', '4', f'{W}/scan/{k}_%04d.jpg'], check=True)
     rows = []
     for p in sorted(glob.glob(f'{W}/scan/*.jpg')):
         g = cv2.cvtColor(imread(p), cv2.COLOR_BGR2GRAY)
@@ -86,7 +87,8 @@ elif cmd == 'grab':
     label = sys.argv[3]; full = '--full' in sys.argv
     k, n = label.split('_'); t = (int(n) - 1) * 0.25
     p = clip_path(k)
-    vf = (f'scale=-2:1920:flags=lanczos{COLOR}' if full else f'{crop_916(p)[0]},scale=1080:1920:flags=lanczos{COLOR}')
+    lut = with_comma(footage_color(p)[0])
+    vf = (f'scale=-2:1920:flags=lanczos{lut}{COLOR}' if full else f'{crop_916(p)[0]},scale=1080:1920:flags=lanczos{lut}{COLOR}')
     out = f'{CANDS}/{label}{"_full" if full else ""}.jpg'
     subprocess.run([ffmpeg(), '-v', 'error', '-y', '-ss', f'{t:.3f}', '-i', p, '-frames:v', '1', '-vf', vf, '-q:v', '1', out], check=True)
     print(out, imread(out).shape[1::-1])

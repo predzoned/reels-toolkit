@@ -9,7 +9,7 @@ import subprocess
 import cv2
 import numpy as np
 
-from common import MODELS, SIDES_KEPT, SOFT, ffmpeg, kept_width, probe, stretch
+from common import MODELS, SIDES_KEPT, SOFT, ffmpeg, footage_color, kept_width, probe, stretch
 
 
 class Person:
@@ -80,10 +80,11 @@ def face_spots(path, w, h, seconds, n=12):
     """(centre x, width) of the creator's face in n frames spread over a clip, in clip pixels; frames without a face are left out."""
     person, sh = Person(), 960
     sw = round(w * sh / h / 2) * 2
+    lut = footage_color(path)[0]  # a flat log picture hides faces: look at it in normal colors
     spots = []
     for i in range(n):
         raw = subprocess.run([ffmpeg(), '-v', 'error', '-ss', f'{seconds * (i + 0.5) / n:.2f}', '-i', path, '-frames:v', '1',
-                              '-vf', f'scale={sw}:{sh}', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], capture_output=True).stdout
+                              '-vf', f'scale={sw}:{sh}' + (f',{lut}' if lut else ''), '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], capture_output=True).stdout
         if len(raw) != sw * sh * 3:
             continue
         face = person.face(np.frombuffer(raw, np.uint8).reshape(sh, sw, 3))

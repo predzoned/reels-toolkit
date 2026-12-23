@@ -8,7 +8,7 @@ Shared by every use case. Run everything from the repo root; `<reel>` is a reel 
 | Script | What it does |
 |---|---|
 | `new_reel.py inbox / create / list` | Clips in `raw/_inbox` (recording time, length, sound; flags a clip with no sound, one that gets cropped at the sides, one too small to stay sharp) → `raw/<YYYY-MM-DD_HHMM[_topic]>/1.mov ...` (each clip keeps its own file type, so `1.mp4` for an `.mp4`) + `script.md`; list reels newest first |
-| `prepare_reel.py <reel>` | `.work/<reel>/`: linked clips, Remotion app (core + use case, shared `node_modules`), `brand.json` from the profile, the look (`look.json` and `src/look/`), fonts, sound effects, the ten music tracks |
+| `prepare_reel.py <reel> [--lut <name>]` | `.work/<reel>/`: linked clips, the conversion file for log footage (`lut/`, from `profile/luts/`), Remotion app (core + use case, shared `node_modules`), `brand.json` from the profile, the look (`look.json` and `src/look/`), fonts, sound effects, the ten music tracks |
 | `creator_profile.py check / section / looks / look / edit-look / save-look` | Validate `profile/profile.md`, print one writing-guide section, list the looks, check one, change one, save a draft look |
 | `looks.py` | Reads and checks the look folders in `use-cases/<use case>/looks` and `profile/looks` (used by the scripts above). See `references/looks.md` |
 | `app.py check-look / share-look <key>` | Checks a look's folder, its code and what it draws; puts a creator's look in the toolkit, ready for a pull request (`look_check.py`). See `references/look-parts.md` |

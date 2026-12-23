@@ -20,6 +20,7 @@ technical: use plain words, keep answers short, ask one question at a time.
 | `profile/looks/<key>/` | the creator's own looks, one folder each: `look.md` (settings and feel) and the parts it draws itself (`core/references/looks.md`) | no |
 | `use-cases/<use case>/looks/<key>/` | the toolkit's and shared looks for that kind of reel, in the same shape | yes |
 | `profile/fonts/` | the creator's own font files, for their looks | no |
+| `profile/luts/` | the camera maker's conversion files for clips filmed in a log mode (`<camera>-<mode>.cube`) | no |
 | `raw/_inbox/` | new clips and approved scripts | no |
 | `raw/<YYYY-MM-DD_HHMM[_topic]>/` | one reel: `1.mov`, `2.mov` ... (clips keep their file type), `script.md`, `original-names.txt` | no |
 | `.work/<reel>/` | hidden working files (transcripts, Remotion app, render pieces), kept for later edits | no |
