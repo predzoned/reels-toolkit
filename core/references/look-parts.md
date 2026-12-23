@@ -61,7 +61,7 @@ A part is code. The check catches mistakes, not bad intentions, so read the part
 preview. It brings along parts from the creator's other looks and the fonts it uses, and stops when a check fails or a
 name from the profile is in the text. Skill `share-look` does the rest, up to the pull request.
 
-A pull request with a new look has that one folder in it and nothing else. GitHub checks this, and runs the same checks, for
+A pull request with a new look has that one folder in it and nothing else (only a new use case brings its first looks along). GitHub checks this, and runs the same checks, for
 every pull request (`.github/workflows/looks.yml`).
 
 **Parts used by more than one look.** A look can use another look's part (`captions: warm-studio`) instead of bringing a copy.

@@ -28,5 +28,6 @@ Fixes go into the latest version on `main` only. To get them, update your copy o
 ## For people who send changes
 
 - Pull requests are checked on GitHub with read-only access and no secrets.
-- A pull request with a new look may only change that look's own folder (`.github/pull_request_template.md`).
+- A pull request with a new look may only change that look's own folder (`.github/pull_request_template.md`). Only a new
+  kind of reel brings its first looks along; that is a change to the toolkit, and is read as one.
 - Never put keys, passwords or your own content (profile, clips, reels) in a pull request.

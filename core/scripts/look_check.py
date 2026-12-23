@@ -316,7 +316,8 @@ def take_fonts(look, stage):
 # ---------- on GitHub ----------
 def pull_request(base, head):
     """A pull request with a new look changes that look's folder and nothing else. This runs with the toolkit's own code
-    (base): only the look is taken from the pull request. A pull request that changes the toolkit is checked with its own code."""
+    (base): only the look is taken from the pull request. A pull request that changes the toolkit is checked with its own code.
+    A new use case is such a change, and brings its first looks with it."""
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         print('--pr is for GitHub: it switches files to the pull request. Here, use check-look <key> --shared.')
         return 1
@@ -329,10 +330,13 @@ def pull_request(base, head):
     if not all(re.fullmatch(r'[0-9a-f]{40}', x) for x in (base, head)):
         sys.exit('give two full commit ids')
     files = [f for f in git('diff', '--no-renames', '--name-only', '-z', f'{base}...{head}').split('\0') if f]
-    place = re.compile(r'(use-cases/[^/]+/looks/([^/]+))/.+', re.S)
+    place = re.compile(r'(use-cases/[^/]+/looks/(?!tests/)([^/]+))/.+', re.S)  # looks/tests/ holds the toolkit's tests
     touched = {m[1]: m[2] for m in map(place.fullmatch, files) if m}
     other = [f for f in files if not place.fullmatch(f)]
-    new = [d for d in touched if not git('ls-tree', base, '--', f'{d}/look.md').strip()]
+    has = lambda commit, path: bool(git('ls-tree', commit, '--', path).strip())  # noqa: E731
+    kinds = {d: f"{d.split('/looks/')[0]}/use-case.json" for d in touched}
+    new_kind = {d for d, f in kinds.items() if has(head, f) and not has(base, f)}
+    new = [d for d in touched if d not in new_kind and not has(base, f'{d}/look.md')]
     if new and (len(touched) > 1 or other):
         print('FIX: a pull request with a new look can only have that look\'s own folder in it.')
         print(f'- the new look: {new[0]}/')
