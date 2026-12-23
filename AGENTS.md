@@ -12,6 +12,8 @@ technical: use plain words, keep answers short, ask one question at a time.
    the reel, opens the preview (Remotion Studio), and renders only when the creator says so. It can add four calm
    face-tracking video effects (`core/references/effects.md`). Everything a reel can reuse is listed in
    `core/references/collection.md`.
+5. App ads: skill `write-app-promotion-script` (story, flow and feel, teleprompter and shot list), then skill
+   `edit-app-promotion-reel`, with screen recordings, filmed scenes and voice recordings next to the clips.
 
 ## Folders
 | Path | What | In git |
@@ -19,10 +21,11 @@ technical: use plain words, keep answers short, ask one question at a time.
 | `profile/profile.md` | creator profile: settings on top, writing guide below | no |
 | `profile/looks/<key>/` | the creator's own looks, one folder each: `look.md` (settings and feel) and the parts it draws itself (`core/references/looks.md`) | no |
 | `use-cases/<use case>/looks/<key>/` | the toolkit's and shared looks for that kind of reel, in the same shape | yes |
+| `profile/apps/<app>.md` | what the creator told us about an app they promote: facts for its scripts | no |
 | `profile/fonts/` | the creator's own font files, for their looks | no |
 | `profile/luts/` | the camera maker's conversion files for clips filmed in a log mode (`<camera>-<mode>.cube`) | no |
 | `raw/_inbox/` | new clips and approved scripts | no |
-| `raw/<YYYY-MM-DD_HHMM[_topic]>/` | one reel: `1.mov`, `2.mov` ... (clips keep their file type), `script.md`, `original-names.txt` | no |
+| `raw/<YYYY-MM-DD_HHMM[_topic]>/` | one reel: `1.mov`, `2.mov` ... (clips keep their file type), `script.md`, `original-names.txt`; for footage under the voice: `screens/`, `scenes/`, `icon.*` | no |
 | `.work/<reel>/` | hidden working files (transcripts, Remotion app, render pieces), kept for later edits | no |
 | `generated-output/<reel>/` | `reel.mp4`, `cover.jpg`, `post-captions.txt` | no |
 | `docs/` | the beginner's guide (`your-first-reel.md`): point new creators there, and keep it in step with the toolkit | yes |
@@ -61,7 +64,9 @@ default look's), as far as they make the code simpler, not bigger:
 - A look's design lives in its own folder, never in `core/` or a use case's shared code: a new layout, caption style,
   cover, end card or kind of graphics is a file there (`core/references/look-parts.md`). Every look belongs to one use case.
 - Ask before installing anything, and say why it's needed.
-- Screen recordings and b-roll come in a later phase. If clips include them, say so and ask whether to leave them out.
+- Screen recordings, filmed scenes and voice-only clips are for app ads (`app-promotion-reels`). If an explainer's clips include
+  them, say so and ask whether to leave them out. Look at every recording for private things before it is used.
+- An ad says who is talking (made by the creator, paid, or given for free), on screen and in the post caption.
 - Never commit the creator's content (profile, raw, outputs, work files); `.gitignore` covers them.
 
 ## Learn from the creator's edits
@@ -78,7 +83,7 @@ line that's too slow), fix it, then work out why it happened, so the next reel g
 - **A toolkit bug** (the cut, the captions, the music): fix the script in `core/` so it can't happen again, and
   add one line to `core/references/gotchas.md` when it took a while to find.
 - **A lesson for any reel** (a card that repeats the spoken line, a word shown twice): add one short rule where
-  it belongs, `.claude/skills/edit-explainer-reel/SKILL.md` for steps and checks, or the use case's `style.md` for
+  it belongs, `.claude/skills/edit-explainer-reel/SKILL.md` for steps and checks (`edit-app-promotion-reel` for what only ads need), or the use case's `style.md` for
   how scenes look and sound. When a check could catch it, add the check (as `check_cut.py` does).
 - **Only this creator's taste**: put it in `profile/profile.md` (caption spelling under "Captions on screen",
   the look and panel position in the settings, how their own look should feel in its `look.md` in `profile/looks/`).

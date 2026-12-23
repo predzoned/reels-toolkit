@@ -23,6 +23,7 @@ import numpy as np
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from common import work_dir, ffmpeg, haar, loudness  # noqa: E402
+import footage  # noqa: E402
 
 W = work_dir(sys.argv[1]); FPS = 30
 d = json.load(open(f'{W}/app/src/data.json', encoding='utf-8'))
@@ -203,6 +204,8 @@ while i < len(still):
         i = j
     else:
         i += 1
+voice = footage.load(W)['voice']  # only a voice: there is no picture to freeze
+freezes = [x for x in freezes if not any(s['clip'] in voice and s['start'] <= sum(x) / 2 <= s['end'] for s in TL)]
 print(f'Frozen video (picture stops, sound goes on): {len(freezes) or "none"}')
 for a, b in freezes:
     print(f'  {mmss(a)} to {mmss(b)} ({b - a:.2f} s), {where(a)}: during "{said(a - 0.5, b + 0.5)}"')

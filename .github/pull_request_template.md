@@ -2,7 +2,7 @@
 
 ## The look
 - **Name:**
-- **For:** explainer reels
+- **For:** explainer reels / app promotion reels
 - **How it feels:**
 - **What's new in it:** settings only / layout / captions / cover / end card / graphics / font
 

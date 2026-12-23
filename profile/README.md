@@ -6,6 +6,8 @@ writes it the first time a workflow needs it. It stays on your computer; Claude 
 `looks/` holds the looks you make with `/design-look`, one folder each: your own layout, colors, fonts, caption style, corners and motion.
 They stay on your computer unless you ask to share one (`/share-look`).
 
+`apps/` holds what you told Claude about each app you promote, so it doesn't ask again.
+
 `fonts/` is for fonts of your own: put the `.ttf` or `.otf` files there, then ask Claude to use them in your look. Check that
 the font's license allows videos you post.
 

@@ -30,6 +30,8 @@ WHISPER_DIR = os.path.join(CACHE, 'whisper-small')
 NODE_MODULES = os.path.join(ROOT, 'node_modules')
 REMOTION_CLI = os.path.join(NODE_MODULES, '@remotion', 'cli', 'remotion-cli.js')
 VIDEO_EXT = ('.mov', '.mp4', '.m4v', '.mkv', '.avi', '.webm', '.3gp')
+AUDIO_EXT = ('.m4a', '.mp3', '.wav', '.aac')  # a voice recording: speech without a picture
+IMAGE_EXT = ('.png', '.jpg', '.jpeg', '.webp')
 IS_WIN = sys.platform.startswith('win')
 
 # Print accents and emoji safely: Windows would otherwise use an old code page when Claude reads the output.
@@ -97,6 +99,16 @@ def read_settings(path):
 def save_json(obj, path, indent=1):
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(obj, f, ensure_ascii=False, indent=indent)
+
+
+def link_or_copy(src, dst):
+    """The same file in a second place without taking more room, or a copy where the drive can't do that."""
+    if os.path.exists(dst):
+        return
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copy2(src, dst)
 
 
 def find_tool(name):

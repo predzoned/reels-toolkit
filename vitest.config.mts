@@ -9,11 +9,16 @@ import {defineConfig, type Plugin} from 'vitest/config';
  * makes: data.json, look.json, plan.ts), then the use case's src, then core's src. `./look/<part>` is the default look's part.
  */
 const ROOT = import.meta.dirname;
-const USE_CASE = path.join(ROOT, 'use-cases', 'explainer-reels');
-const DEFAULT_LOOK = path.join(USE_CASE, 'looks', 'bigword');
-const FIXTURES = path.join(ROOT, 'core', 'remotion', 'src', 'tests', 'fixtures');
-const REEL_SOURCES = [FIXTURES, path.join(USE_CASE, 'remotion', 'src'), path.join(ROOT, 'core', 'remotion', 'src')];
-const IN_A_REEL = [...REEL_SOURCES, path.join(USE_CASE, 'looks'), path.join(USE_CASE, 'parts'), path.join(USE_CASE, 'look-preview')];
+const USE_CASES = path.join(ROOT, 'use-cases');
+const CORE_SRC = path.join(ROOT, 'core', 'remotion', 'src');
+const FIXTURES = path.join(CORE_SRC, 'tests', 'fixtures');
+/** The use case a file belongs to. Core's own files, and what they import, are tested with the explainer reels. */
+const ownerOf = (file: string) => (file.startsWith(USE_CASES + path.sep) ? path.relative(USE_CASES, file).split(path.sep)[0] : 'explainer-reels');
+const reelSources = (useCase: string) => [FIXTURES, path.join(USE_CASES, useCase, 'remotion', 'src'), CORE_SRC];
+const defaultLook = (useCase: string) => {
+  const info = JSON.parse(fs.readFileSync(path.join(USE_CASES, useCase, 'use-case.json'), 'utf8'));
+  return path.join(USE_CASES, useCase, 'looks', info.default_look);
+};
 const PART_FILES: Record<string, string> = {
   layout: 'layout.ts',
   captions: 'captions.tsx',
@@ -28,13 +33,13 @@ const reel = (): Plugin => ({
   name: 'reel-folder',
   enforce: 'pre',
   resolveId(id, importer) {
-    if (!importer || !/^\.\.?\//.test(id) || !IN_A_REEL.some((d) => importer.startsWith(d + path.sep))) return null;
+    if (!importer || !/^\.\.?\//.test(id) || ![USE_CASES, CORE_SRC].some((d) => importer.startsWith(d + path.sep))) return null;
     const own = first(path.resolve(path.dirname(importer), id));
     if (own && !importer.includes(`${path.sep}looks${path.sep}`) && !importer.includes(`${path.sep}parts${path.sep}`)) return own;
     const name = id.replace(/^(\.\.?\/)+/, '');
     const part = name.match(/^look\/(.+)$/);
-    if (part) return path.join(DEFAULT_LOOK, PART_FILES[part[1]] ?? PART_FILES[part[1].replace(/-\d+$/, '')]);
-    for (const dir of REEL_SOURCES) {
+    if (part) return path.join(defaultLook(ownerOf(importer)), PART_FILES[part[1]] ?? PART_FILES[part[1].replace(/-\d+$/, '')]);
+    for (const dir of reelSources(ownerOf(importer))) {
       const hit = first(path.join(dir, name));
       if (hit) return hit;
     }

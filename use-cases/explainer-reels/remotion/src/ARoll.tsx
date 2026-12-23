@@ -4,35 +4,14 @@
  * as the look's layout says (layout.tsx). Nothing here shakes the picture or shifts its colors.
  */
 import type React from 'react';
-import {AbsoluteFill, Freeze, OffthreadVideo, staticFile, useCurrentFrame, Easing} from 'remotion';
-import {DATA, FPS, corner, mix, ramp} from './lib';
+import {AbsoluteFill, Freeze, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {DATA, FPS, corner, ramp} from './lib';
+import {jumpZoom} from './camera';
 import {GRAPHICS} from './ui';
 import {PUNCH, DARKEN} from './plan';
 import {ZOOM_ORIGIN, splitAmount, videoWindow} from './layout';
 
-const segIndexAt = (t: number) => {
-  const tl = DATA.timeline;
-  for (let i = 0; i < tl.length; i++) if (t < tl[i].end) return i;
-  return tl.length - 1;
-};
-
-export const zoomAt = (f: number) => {
-  const t = f / FPS;
-  const p = splitAmount(f);
-  const i = segIndexAt(t);
-  const base = i % 2 ? mix(1.09, 1.04, p) : 1.0;
-  // slow drift so the frame never feels static
-  const seg = DATA.timeline[i];
-  const drift = 1 + 0.025 * Math.min(1, (t - seg.start) / Math.max(1, seg.end - seg.start));
-  let punch = 1;
-  for (const [a, b, s] of PUNCH) {
-    const k = Math.min(ramp(f, a, a + 0.22, Easing.out(Easing.back(1.4))), 1 - ramp(f, b - 0.1, b + 0.25));
-    punch = Math.max(punch, 1 + (s - 1) * k);
-  }
-  // hook: zoom-out reveal in the first second
-  const hook = 1 + 0.22 * (1 - ramp(f, 0, 0.9, Easing.out(Easing.cubic)));
-  return base * drift * punch * hook;
-};
+export const zoomAt = (f: number) => jumpZoom(f, PUNCH, splitAmount(f));
 
 export const ARoll: React.FC = () => {
   const f = useCurrentFrame();

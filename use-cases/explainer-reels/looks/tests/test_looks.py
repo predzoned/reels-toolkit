@@ -1,4 +1,4 @@
-"""Every look in this folder, as everyone gets it: it loads, has only what a look may have, and its code is allowed.
+"""Every look that comes with the toolkit, of every use case, as everyone gets it: it loads, has only what a look may have, and its code is allowed.
 What the looks draw is checked in a browser by `app.py check-look --all` (GitHub runs it for every pull request)."""
 import pytest
 

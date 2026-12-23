@@ -7,6 +7,11 @@
                                                   --full keeps the whole width (e.g. 1240x1920) for avatars
   uv run python core/scripts/frames.py upload <reel> <image> <name>   import a creator-supplied image into app/public/cands/<name>.jpg
   uv run python core/scripts/frames.py avatar <reel> <name>           print an ID-photo AvatarSpec for cands/<name>.jpg
+  uv run python core/scripts/frames.py footage <reel> <name> [--at 3-6]
+                                                  a sheet of a screen recording or scene with the second on every frame, and a
+                                                  scale along the edges to read a tap's place from (x and y from 0 to 1).
+                                                  --at looks closer at a stretch, 6 frames a second
+  uv run python core/scripts/frames.py footage <reel> <name> --grab 3.2   that moment as a picture for the cover
 
 Labels: <clip>_<n>, n = 1-based index at 4 fps, so time = (n - 1) * 0.25 s.
 Haar cascades are crude: always LOOK at the sheets and pick by eye; the ranking only orders them.
@@ -26,6 +31,7 @@ FACE = haar('haarcascade_frontalface_default.xml')
 EYE = haar('haarcascade_eye.xml')
 SMILE = haar('haarcascade_smile.xml')
 import creator_profile  # noqa: E402
+import footage  # noqa: E402
 GRADE = creator_profile.video_filter()
 with_comma = lambda f: f',{f}' if f else ''  # noqa: E731  an optional filter added to a filter list
 COLOR = with_comma(GRADE)
@@ -99,6 +105,39 @@ elif cmd == 'upload':
     out = f'{CANDS}/{name}.jpg'
     imwrite(out, im, [cv2.IMWRITE_JPEG_QUALITY, 95])
     print(out, (w, h), '(cover renders fill 1080x1920; avatars use the avatar command)')
+
+elif cmd == 'footage':
+    name, have = sys.argv[3], footage.load(W)
+    kind = next((k for k in footage.KINDS if name in have[k]), None)
+    if kind is None:
+        sys.exit(f"there is no '{name}'. This reel has: " + (', '.join([*have['screens'], *have['scenes']]) or 'no screens or scenes'))
+    path, info = f'{W}/app/public/{kind}/{name}.mp4', have[kind][name]
+    if '--grab' in sys.argv:
+        t = float(sys.argv[sys.argv.index('--grab') + 1]); out = f'{CANDS}/{name}_{t:g}.jpg'
+        subprocess.run([ffmpeg(), '-v', 'error', '-y', '-ss', f'{t:.3f}', '-i', path, '-frames:v', '1', '-q:v', '1', out], check=True)
+        print(out, imread(out).shape[1::-1], '(a cover fills 1080x1920)')
+        sys.exit()
+    a, b, fps = 0.0, info['seconds'], 2
+    if '--at' in sys.argv:
+        a, _, b = sys.argv[sys.argv.index('--at') + 1].partition('-')
+        a = float(a); b, fps = float(b or a + 2), 6
+    fps = min(fps, 48 / max(0.1, b - a))  # at most four rows of twelve
+    th = 480; tw = round(info['w'] * th / info['h']); cols = max(1, min(12, 2600 // tw))
+    raw = subprocess.run([ffmpeg(), '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', path, '-vf', f'fps={fps:.4f}:round=down:start_time=0,scale={tw}:{th}',
+                          '-pix_fmt', 'bgr24', '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout
+    tiles = []
+    for i, im in enumerate(np.frombuffer(raw, np.uint8).reshape(-1, th, tw, 3)):
+        im = cv2.copyMakeBorder(im, 30, 8, 26, 8, cv2.BORDER_CONSTANT, value=(35, 35, 35))
+        cv2.putText(im, f'{a + i / fps:.2f}s', (26, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 1, cv2.LINE_AA)
+        for n in range(0, 11, 2):  # the scale: 0, .2, .4 ... of the screen's width and height
+            cv2.line(im, (26 + tw * n // 10, 30), (26 + tw * n // 10, 38), (0, 255, 255), 2)
+            cv2.line(im, (26, 30 + th * n // 10), (34, 30 + th * n // 10), (0, 255, 255), 2)
+            cv2.putText(im, f'.{n}' if n < 10 else '1', (2, 35 + th * n // 10), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 255, 255), 1, cv2.LINE_AA)
+        tiles.append(im)
+    while len(tiles) % cols: tiles.append(np.zeros_like(tiles[0]))
+    out = f'{W}/options/footage_{name}{"_close" if "--at" in sys.argv else ""}.jpg'
+    imwrite(out, np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)]), [cv2.IMWRITE_JPEG_QUALITY, 88])
+    print(f'{kind[:-1]} {name}: {info["seconds"]} s, {info["w"]}x{info["h"]} -> {out}')
 
 elif cmd == 'avatar':
     name = sys.argv[3]

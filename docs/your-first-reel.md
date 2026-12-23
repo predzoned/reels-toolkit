@@ -32,7 +32,21 @@ Skip step 1 and your reel uses Big Word, the look in the first picture below. Yo
 - **Normal color mode is the easiest.** If your camera films in a flat "log" mode (D-Log, S-Log ...), say so
   and which camera: Claude gets the camera maker's file that turns the colors back to normal.
 
-Only videos of you talking work for now. Screen recordings and extra footage come later.
+Explaining something? Videos of you talking are all you need. Promoting an app? See below.
+
+## Promoting an app
+Say "write an ad for my app" (or for an app you like). Claude asks what the app does and what happened that made it matter, then gives
+you the words **and** a list of what to film:
+
+| What | Tips |
+|---|---|
+| **You talking** | the same as above |
+| **The app** | record your phone's screen. Use made-up names and numbers, turn on Do Not Disturb, and go slowly |
+| **Small scenes** | 5 to 8 seconds each: hands, a messy table, a phone lighting up. Hold the phone upright |
+| **Only your voice** | a voice recording works too, if you don't want to be on camera for a part |
+
+Copy it all into `raw/_inbox` and say "edit my app ad". Before you post, turn on the switch that says it's your own product or a paid
+post: Claude tells you which one.
 
 ## The parts of a reel
 ![The parts of a reel, numbered: title, captions, progress bar, your video, panel, cover title, name and hashtag](pictures/parts-of-a-reel.jpg)

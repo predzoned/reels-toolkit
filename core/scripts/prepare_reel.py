@@ -6,6 +6,8 @@
 - --lut <name> when the clips were filmed in a camera's flat log mode (D-Log, D-Log2, S-Log ...): one of the
   conversion files in profile/luts/ (<name>.cube) turns them into normal colors. Kept in .work/<reel>/lut/ for
   later runs; --lut none takes it away.
+- A voice recording (1.m4a) becomes a clip with a plain black picture, so it is cut and captioned like any other.
+- Gets the other footage ready (raw/<reel>/screens, scenes and icon.png): see footage.py.
 - Builds the Remotion app in .work/<reel>/app from core/remotion plus the use case, with the creator profile as
   app/src/brand.json. The packages are shared from the repo's node_modules (linked, not copied).
 - Adds fonts, sound effects, and the ten music tracks (made once and kept in .cache/music).
@@ -24,20 +26,12 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CACHE, CORE, IS_WIN, LUTS, MUSIC, MUSIC_PICKS, NODE_MODULES, RAW, ROOT, VIDEO_EXT, WORK, ffmpeg, luts, run, save_json  # noqa: E402
+from common import AUDIO_EXT, CACHE, CORE, IS_WIN, LUTS, MUSIC, MUSIC_PICKS, NODE_MODULES, RAW, ROOT, VIDEO_EXT, WORK, ffmpeg, link_or_copy, luts, run, save_json  # noqa: E402
 import creator_profile  # noqa: E402
+import footage  # noqa: E402
 import looks  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-
-def link_or_copy(src, dst):
-    if os.path.exists(dst):
-        return
-    try:
-        os.link(src, dst)
-    except OSError:
-        shutil.copy2(src, dst)
 
 
 def link_dir(target, link):
@@ -156,12 +150,18 @@ def main():
                  f"{' or '.join(f'--look {k}' for k in built_in if k)}, or start its scenes over with --refresh-app (that throws away the scenes made for it).")
     for d in ('clips', 'audio16', 'prep', 'options', 'out', 'stills', 'scan', 'render'):
         os.makedirs(os.path.join(W, d), exist_ok=True)
-    clips = sorted((f for f in os.listdir(src) if os.path.splitext(f)[1].lower() in VIDEO_EXT),
+    clips = sorted((f for f in os.listdir(src) if os.path.splitext(f)[1].lower() in VIDEO_EXT + AUDIO_EXT),
                    key=lambda f: int(re.match(r'\d+', f).group()) if re.match(r'\d+', f) else 10 ** 6)
     if not clips:
         sys.exit(f'no clips in raw/{name}')
+    voice = []
     for i, f in enumerate(clips, 1):
-        link_or_copy(os.path.join(src, f), os.path.join(W, 'clips', f'{i:02d}{os.path.splitext(f)[1].lower()}'))
+        ext = os.path.splitext(f)[1].lower()
+        if ext in AUDIO_EXT:
+            footage.voice_clip(os.path.join(src, f), os.path.join(W, 'clips', f'{i:02d}.mov'))
+            voice.append(f'{i:02d}')
+        else:
+            link_or_copy(os.path.join(src, f), os.path.join(W, 'clips', f'{i:02d}{ext}'))
     print(f'linked {len(clips)} clips: ' + ', '.join(clips))
     if a.lut:
         set_lut(W, a.lut)
@@ -206,6 +206,7 @@ def main():
     for key, path in zip(MUSIC, tracks):
         link_or_copy(path, os.path.join(pub, 'audio', f'music_{key}.wav'))
     print('music ready:', ', '.join(f'{v} ({k})' for k, v in MUSIC.items()), f"| default: {MUSIC_PICKS.get(settings['default_music'], 'Lo-fi')}")
+    footage.prepare(src, W, voice)
     print(f'ready: .work/{name} (use case: {use_case})')
 
 

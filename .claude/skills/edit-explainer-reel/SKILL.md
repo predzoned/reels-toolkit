@@ -31,8 +31,9 @@ reels' videos in `raw/`, `.work/` or `generated-output/` unless the creator asks
 ## 1. Pick the reel
 - **New clips in `raw/_inbox/`:** `uv run python core/scripts/new_reel.py inbox`. Show the videos in recording
   order (file name, time, length) and ask the creator to confirm the order. Mention any clip whose time came
-  from the file date. Clips flagged "no sound" or "wide" are probably screen recordings or b-roll: those come in
-  a later phase, so ask whether to leave them out (they stay in the inbox). A clip flagged "wide", "square" or
+  from the file date. Clips flagged "no sound" or "wide" are probably screen recordings or b-roll. An explainer
+  doesn't use them: ask whether to leave them out (they stay in the inbox). When the reel promotes an app, use skill
+  `edit-app-promotion-reel` instead. A clip flagged "wide", "square" or
   "wider than 9:16" that shows the creator talking can be used: it's cropped to 9:16 around their face, so tell
   them the sides get cut off. A clip flagged "will look soft" is too small for a reel once cropped (a wide clip
   not filmed in 4K, or a clip a chat app shrank): say so now, and ask whether to use it anyway or send the

@@ -32,7 +32,7 @@ in `CORE_PARTS` in `core/scripts/looks.py` and in `use-case.json`, and the types
 start for each part: the use case's `references/looks.md`. A use case's default look has every part, so it is the complete example.
 
 `graphics.tsx` is layered: a look draws only the pieces it changes, over the graphics of the look it is based on, and so on
-down to the default look.
+down to the default look. A default look starts from core's plain ones (`base-graphics.tsx`).
 
 ## Rules
 - **Stand alone.** Another look can use your part without the rest of your look. Don't count on your own colors or font.
@@ -73,8 +73,9 @@ owner's choice in review, never automatic.
 ## For developers
 - A use case names its default looks, its own parts and old look names in `use-cases/<use case>/use-case.json`. The default
   look has every part. `part_names` gives a default look's part a name of its own (`split`).
+- `shares` in `use-case.json` lists files of the use case that its looks' parts may import too (what an ad is about, for example).
 - Parts that don't belong to one look are in `use-cases/<use case>/parts/`.
-- `look-preview/` in the use case has the sample scenes (`LookPreview.tsx`), the text measurements (`LookCheck.tsx`) and the
-  layout test (`check-layout.mjs`).
+- `look-preview/` in the use case has the sample scenes (`LookPreview.tsx`), the text measurements (`LookCheck.tsx`) and, for a use case with layouts, the
+  layout test (`check-layout.mjs`). What they share is in core's `look-kit.tsx`.
 - After changing how something is drawn for everyone, run `app.py check-look --all --draw`: it checks every shared look
   and makes its preview again.
