@@ -99,9 +99,10 @@ export const CleanList: React.FC<{f: number; a: number; b: number; items: ListIt
  * stays on screen while the list is read. CleanList shows it by default (its `me` prop). It sits inside the safe
  * area (right edge x 960, bottom y 1585) and comes in and out with the list. Muted: the a-roll carries the voice.
  * listPlace puts the captions above it. `crop`: head and shoulders, found by captions.py (data.json corner).
+ * `bottom`: where its lower edge is, for a scene with the captions under it.
  * No blur on the way in: the face is never blurred or filtered.
  */
-export const CornerVideo: React.FC<{f: number; a: number; b: number; crop?: CornerCrop}> = ({f, a, b, crop = CORNER}) => {
+export const CornerVideo: React.FC<{f: number; a: number; b: number; crop?: CornerCrop; bottom?: number}> = ({f, a, b, crop = CORNER, bottom = 1585}) => {
   const w = 255,
     h = 340,
     s = w / crop.w;
@@ -113,7 +114,7 @@ export const CornerVideo: React.FC<{f: number; a: number; b: number; crop?: Corn
       style={{
         position: 'absolute',
         left: 960 - w,
-        top: 1585 - h,
+        top: bottom - h,
         width: w,
         height: h,
         borderRadius: corner(30),

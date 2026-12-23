@@ -1,7 +1,7 @@
 # The collection: everything a reel can reuse
 
 One list of what is ready to use, and the moment each piece is for. Read it while planning the beats (step 5 of
-`edit-explainer-reel`) and look here before drawing anything new. How each piece looks and behaves is in the file
+`edit-explainer-reel`, step 4 of `edit-app-promotion-reel`) and look here before drawing anything new. How each piece looks and behaves is in the file
 named next to it.
 
 ## How a piece gets picked
@@ -53,10 +53,25 @@ Whole graphics: give them times and words. In `core/remotion/src`; the options a
 
 The jump-cut zoom and the zoom-out on the hook happen by themselves. Details: the use case's `style.md`.
 
+## Other footage (app ads)
+Next to the clips, by name: `raw/<reel>/screens/` and `scenes/`. In `footage.tsx`; an ad plans them in `SHOTS`
+(`use-cases/app-promotion-reels/remotion/src/stage.ts`).
+
+| Name | The moment |
+|---|---|
+| `Device` | the app does what is being said: a recording in a phone or browser window, with `taps`, `focus` (closer) and `hide` (private) |
+| `SceneClip` | the trouble or the result happens in a place: a filmed scene, full screen, with a slow push in |
+
+The ad's own graphics (`HookTitle`, `AppReveal`, `Callout`, `BeforeAfter`, `Proof`, `Quote`, `GetIt`, `Disclosure`) are in that use
+case's `AdGraphics.tsx`, with the moment for each in its `style.md`.
+
 ## Scene patterns to copy (12)
 Finished scenes in `use-cases/explainer-reels/references/example/`. Copy the pattern, never the words: hook, intro,
 analogy, concept mapping (`Scenes1.tsx`); story, what went wrong, the fix, key takeaway, right or wrong place,
 planning questions, hand-drawn tip, poll and sign-off (`Scenes2.tsx`).
+
+For ads, a whole one in `use-cases/app-promotion-reels/references/example/`: the trouble, the reveal, two callouts, before and
+after, the ask.
 
 ## Building blocks
 For a scene nothing above covers. All of them follow the reel's look.

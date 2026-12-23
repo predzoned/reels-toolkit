@@ -30,11 +30,11 @@ choose.
 Type `/design-look`, or say "design my own look". Send a link, screenshots or a short screen recording of a reel you like
 (if a link won't open, screenshots always work), or answer three quick questions. Claude shows three looks as pictures, changes the one you pick until you like
 it, and saves it for your next reels. You can mix three layouts, four caption styles and your own colors and font, and have
-more than one look. Want something that isn't there? Claude can build a new layout, caption style or cover for your look. Without one, your reels use Big Word. [See the choices](docs/your-first-reel.md#what-you-can-make-your-own).
+more than one look. Want something that isn't there? Claude can build a new layout, caption style or cover for your look. Without one, your explainers use Big Word and your app ads use Spotlight. [See the choices](docs/your-first-reel.md#what-you-can-make-your-own).
 
 ### Share your look
 Type `/share-look`. Claude checks your look, makes a preview picture, and after your OK opens a pull request. It always has the
-same thing in it: your look's folder, and nothing personal. Shared looks are in `use-cases/explainer-reels/looks/`.
+same thing in it: your look's folder, and nothing personal. Shared looks are in `use-cases/<kind of reel>/looks/`.
 
 ## Every video
 1. **Script.** Ask: "write a script about <topic>". The first time, Claude asks a few questions about you and
@@ -45,10 +45,16 @@ same thing in it: your look's folder, and nothing personal. Shared looks are in 
    your browser. Watch it, pick the cover, end card and music from the drop-downs, and ask for any changes.
 4. **Render.** Say "render" when you're happy. The finished reel lands in `generated-output/`.
 
+### Promoting an app
+Made an app, or found one worth showing? Say "write an ad for my app". Claude asks about the app and your story, suggests how to tell
+it, and writes what to say **and** a list of what to film and record on your phone. Put everything in `raw/_inbox` and say "edit my app
+ad". Your screen recordings play in a phone frame, next to you talking. Claude also reminds you to say when it's your own app or a paid
+post.
+
 ## Your folders
 | Folder | What's in it |
 |---|---|
-| `profile/` | Your profile: page name, look, language, writing style, and the looks you made |
+| `profile/` | Your profile: page name, look, language, writing style, the looks you made and the apps you promote |
 | `raw/_inbox/` | Drop new clips here (approved scripts wait here too) |
 | `raw/2026-11-03_1430/` | One folder per reel, named after when you filmed: `1.mov`, `2.mov` (or `.mp4`, whatever your phone records), `script.md` |
 | `generated-output/2026-11-03_1430/` | The finished `reel.mp4`, `cover.jpg` and `post-captions.txt` |
@@ -62,7 +68,7 @@ Something not working? Type `/check`.
 
 ## For developers
 - `AGENTS.md`: the map and rules for AI agents (Claude reads it through `CLAUDE.md`).
-- `.claude/skills/`: `design-look`, `share-look`, `write-explainer-reel-script` and `edit-explainer-reel`. `.claude/commands/`: `/setup` and `/check`.
+- `.claude/skills/`: `design-look`, `share-look`, `write-explainer-reel-script` and `edit-explainer-reel`, `write-app-promotion-script` and `edit-app-promotion-reel`. `.claude/commands/`: `/setup` and `/check`.
 - `setup/setup.py`: the one-time setup and health check (Mac, Windows, Linux).
 - `.claude/settings.json`: pre-approves only the toolkit's own commands (Bash and PowerShell) and edits to reel
   code and data in `.work/`, scripts in `raw/_inbox/` and post captions. Installs, downloads, other commands,
@@ -76,16 +82,22 @@ Something not working? Type `/check`.
   `npm run check` (Biome). Each test sits in a `tests` folder next to what it tests: `src/lib.ts` -> `src/tests/lib.test.ts`,
   `scripts/looks.py` -> `scripts/tests/test_looks.py`. They are for working on the toolkit: `/setup` doesn't install them.
 - `core/`: shared scripts and the Remotion base (see `core/README.md`). `use-cases/`: one folder per kind of reel.
-- Screen recordings and b-roll are planned for a later phase; today the editor handles you talking to the camera.
+- Kinds of reels: `explainer-reels` (you talking to the camera) and `app-promotion-reels` (that, plus screen recordings, filmed
+  scenes and voice-only parts).
 
 ### Adding a use case
 Create `use-cases/<name>/` with `remotion/src/Reel.tsx` (required; it takes the `ReelProps` from
 `core/remotion/src/schema.ts`), any scene files, and `references/style.md` (what makes that kind of
 reel work). Every look belongs to
-one use case, so it also needs `use-case.json` (its default looks), `looks/<key>/` with at least a default look that has all five
-parts, and `look-preview/` (copy the shape of `explainer-reels`). Then add a skill in `.claude/skills/` (copy the shape of `edit-explainer-reel`) that runs
-`prepare_reel.py <reel> --use-case <name>`. Reuse from core rather than copying: `Captions`, `Progress`,
-`SoundLayer`, `CoverFrame`, `EndCard`, `T()` and the other helpers in `lib.ts`, the icons, UI pieces and scripts.
+one use case, so it also needs `use-case.json` (its default look, and what its looks' parts may import: `shares`), `looks/<key>/`
+with at least a default look that has every part (core's four and the use case's own), and `look-preview/`. `app-promotion-reels` is
+the shape to copy: it builds on core and on the explainer's edit skill, and adds only what is different.
+
+Then add its skills in `.claude/skills/`: one that writes the script, and one that runs `prepare_reel.py <reel> --use-case <name>`.
+Add a row to "Which kind of reel" in `AGENTS.md`, and a part to `docs/your-first-reel.md`. Reuse from core rather than copying:
+`Captions`, `Progress`, `SoundLayer`, `CoverFrame`, `EndCard`, `T()` and the other helpers in `lib.ts`, other footage
+(`footage.tsx`), the plain graphics (`base-graphics.tsx`), the look previews (`look-kit.tsx`), the sample reel (`sample_reel.py`),
+the icons, UI pieces and scripts.
 
 ## Report a problem or help out
 How to report something that isn't working, send an idea, share a look or change the code: `CONTRIBUTING.md`.

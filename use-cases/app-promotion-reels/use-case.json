@@ -1,0 +1,6 @@
+{
+ "name": "App promotion reels",
+ "about": "An ad for an app: a story the viewer knows, the app on screen, and one clear next step",
+ "default_look": "spotlight",
+ "shares": ["../promo", "../AppIcon"]
+}

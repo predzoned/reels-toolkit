@@ -1,7 +1,7 @@
 ---
 name: edit-explainer-reel
 description: >-
-  Edits the creator's raw clips of themselves explaining a topic into a finished, hooky 9:16 reel with Remotion: captions, animated graphics, music, cover and end card, plus four calm face-tracking video effects (a word above the head, a spotlight, a slow push-in, a crossed-out word), previewed in Remotion Studio before the final render. Use when the user drops clips in raw/_inbox, says "edit my new clips", "make the reel", wants to add or change a video effect, or wants to change, re-render or fix the cover, end card or music of a reel.
+  Edits the creator's raw clips of themselves explaining a topic into a finished, hooky 9:16 reel with Remotion: captions, animated graphics, music, cover and end card, plus four calm face-tracking video effects (a word above the head, a spotlight, a slow push-in, a crossed-out word), previewed in Remotion Studio before the final render. Use when the user drops clips in raw/_inbox, says "edit my new clips", "make the reel", wants to add or change a video effect, or wants to change, re-render or fix the cover, end card or music of a reel. Not for a reel that promotes an app: that is edit-app-promotion-reel.
 ---
 
 # Edit a reel
@@ -31,8 +31,9 @@ reels' videos in `raw/`, `.work/` or `generated-output/` unless the creator asks
 ## 1. Pick the reel
 - **New clips in `raw/_inbox/`:** `uv run python core/scripts/new_reel.py inbox`. Show the videos in recording
   order (file name, time, length) and ask the creator to confirm the order. Mention any clip whose time came
-  from the file date. Clips flagged "no sound" or "wide" are probably screen recordings or b-roll: those come in
-  a later phase, so ask whether to leave them out (they stay in the inbox). A clip flagged "wide", "square" or
+  from the file date. Clips flagged "no sound" or "wide" are probably screen recordings or b-roll. An explainer
+  doesn't use them: ask whether to leave them out (they stay in the inbox). When the script has a **Shot list** or the
+  reel promotes an app, use skill `edit-app-promotion-reel` instead. A clip flagged "wide", "square" or
   "wider than 9:16" that shows the creator talking can be used: it's cropped to 9:16 around their face, so tell
   them the sides get cut off. A clip flagged "will look soft" is too small for a reel once cropped (a wide clip
   not filmed in 4K, or a clip a chat app shrank): say so now, and ask whether to use it anyway or send the
@@ -40,7 +41,7 @@ reels' videos in `raw/`, `.work/` or `generated-output/` unless the creator asks
   `uv run python core/scripts/new_reel.py create --order "<file1>,<file2>,..." --script <script.md> --topic "<few words>"`
   It moves the clips into `raw/<reel>/` as `1.mov`, `2.mov` ... and prints the reel name.
 - **An existing reel** (to change or re-render): `uv run python core/scripts/new_reel.py list` shows reels newest
-  first. Confirm which one in one short line.
+  first. Confirm which one in one short line. Its `kind` is `app-promotion-reels`? Go on with skill `edit-app-promotion-reel`.
 - No script? Ask for it (or the notes and the hook); the hook becomes the cover title.
 
 ## 2. Set up and check the framing
@@ -48,6 +49,15 @@ reels' videos in `raw/`, `.work/` or `generated-output/` unless the creator asks
   look. If the creator wants another look for this reel only, add `--look <key>` (remembered
   for later runs; `uv run --no-project --python 3.12 core/scripts/creator_profile.py looks` lists them, their own too).
   It also prints a note when a profile setting overrides the look's own colors or caption case; mention it once.
+- **Log footage.** Clips filmed in a camera's flat log mode (D-Log, D-Log M, D-Log2, S-Log, V-Log ...) look grey and
+  washed out, and the file doesn't say which mode was used. When `prepare_reel.py` prints "colors: as filmed" and
+  lists conversion files, ask once which mode these clips were filmed in (Normal, or one of the list), and for a
+  log mode run it again with `--lut <name>` (remembered for later runs; `--lut none` undoes it). When the framing
+  frame below looks grey and flat and `profile/luts/` has no file for it, ask which camera and mode. Each camera
+  has its own official conversion file to Rec.709 from its maker (DJI: dji.com/lut; take the plain one, not
+  "vivid"). Ask before downloading it (file name, where from, size), save it as
+  `profile/luts/<camera>-<mode>.cube` (e.g. `pocket4p-dlog2.cube`), then use `--lut`. The conversion only gives back
+  the colors the camera was made to show, so it isn't a grade: `video_grade` still decides the rest.
 - Look at one mid-clip frame per shoot to check the framing against `use-cases/explainer-reels/references/style.md` §1
   (`uv run python core/scripts/frames.py grab <reel> 01_0020`, then view `.work/<reel>/app/public/cands/01_0020.jpg`).
   Do this for every clip that gets cropped at the sides (wide, square, wider than 9:16), and tell the creator if
@@ -66,7 +76,9 @@ reels' videos in `raw/`, `.work/` or `generated-output/` unless the creator asks
   map of the takes. Run `segments.py`, remove every earlier take from `segments.json` so the last full take of
   each line stays, then `uv run python core/scripts/transcribe.py <reel> --kept`. It transcribes only what is
   kept, so no caption can land on a cut take, and `transcript_fixed.json` holds only the kept words. Don't run
-  `segments.py` again after that: it would bring the cut takes back.
+  `segments.py` again after that: it would bring the cut takes back. Then listen to each kept range on its own
+  (transcribe that stretch alone): a false start right before its retake ("So the first thing is…" then the full
+  line) hides inside one transcript of both, so only a range-by-range read shows it. Cut the false start.
 
 ## 4. Cut pauses, build the a-roll, captions
 - In this order: `uv run python core/scripts/segments.py <reel>`, `uv run python core/scripts/prep_aroll.py <reel>`,

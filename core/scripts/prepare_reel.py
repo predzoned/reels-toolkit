@@ -3,6 +3,11 @@
   uv run python core/scripts/prepare_reel.py <reel> [--use-case <name>] [--look <key>] [--refresh-app]
 
 - Links the clips from raw/<reel>/ (1.mov, 2.mov ...) as clips/01.mov, 02.mov ... (hard links, no extra space).
+- --lut <name> when the clips were filmed in a camera's flat log mode (D-Log, D-Log2, S-Log ...): one of the
+  conversion files in profile/luts/ (<name>.cube) turns them into normal colors. Kept in .work/<reel>/lut/ for
+  later runs; --lut none takes it away.
+- A voice recording (1.m4a) becomes a clip with a plain black picture, so it is cut and captioned like any other.
+- Gets the other footage ready (raw/<reel>/screens, scenes and icon.png): see footage.py.
 - Builds the Remotion app in .work/<reel>/app from core/remotion plus the use case, with the creator profile as
   app/src/brand.json. The packages are shared from the repo's node_modules (linked, not copied).
 - Adds fonts, sound effects, and the ten music tracks (made once and kept in .cache/music).
@@ -21,20 +26,12 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CACHE, CORE, IS_WIN, MUSIC, MUSIC_PICKS, NODE_MODULES, RAW, ROOT, VIDEO_EXT, WORK, ffmpeg, run, save_json  # noqa: E402
+from common import AUDIO_EXT, CACHE, CORE, IS_WIN, LUTS, MUSIC, MUSIC_PICKS, NODE_MODULES, RAW, ROOT, VIDEO_EXT, WORK, ffmpeg, link_or_copy, luts, reel_kind, run, save_json  # noqa: E402
 import creator_profile  # noqa: E402
+import footage  # noqa: E402
 import looks  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-
-def link_or_copy(src, dst):
-    if os.path.exists(dst):
-        return
-    try:
-        os.link(src, dst)
-    except OSError:
-        shutil.copy2(src, dst)
 
 
 def link_dir(target, link):
@@ -83,6 +80,18 @@ def make_music(key):
     return final
 
 
+def set_lut(W, name):
+    """Keep the reel's camera conversion file in W/lut/ (none: the clips' colors are already normal). The frames
+    picked from before are thrown away, so the cover is chosen from the new colors."""
+    folder = os.path.join(W, 'lut')
+    shutil.rmtree(folder, ignore_errors=True)
+    for f in os.listdir(os.path.join(W, 'scan')):
+        os.remove(os.path.join(W, 'scan', f))
+    if name != 'none':
+        os.makedirs(folder)
+        shutil.copy(os.path.join(LUTS, name + '.cube'), folder)
+
+
 def build_app(app, use_case, name):
     """A Remotion app from core's code with the use case's on top, sharing the toolkit's packages. Writes over core's
     and the use case's own files, and keeps the rest (a reel's scenes)."""
@@ -97,15 +106,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('reel'); ap.add_argument('--use-case', help='the kind of reel (a folder in use-cases): needed when there is more than one'); ap.add_argument('--refresh-app', action='store_true')
     ap.add_argument('--look', choices=looks.keys(), help="this reel's look, instead of the profile's")
+    ap.add_argument('--lut', choices=luts() + ['none'], help='the conversion file for clips filmed in a log mode (profile/luts/<name>.cube), or none')
     a = ap.parse_args()
     name = os.path.basename(os.path.normpath(a.reel))
     src = os.path.join(RAW, name)
     if not os.path.isdir(src):
         sys.exit(f'no reel folder raw/{name}')
     W = os.path.join(WORK, name)
-    use_case_file = os.path.join(W, '.use-case')
-    try:  # once set up, a reel keeps its kind
-        use_case = looks.the_use_case(a.use_case or (open(use_case_file, encoding='utf-8').read().strip() if os.path.exists(use_case_file) else None))
+    kind = reel_kind(name)
+    if kind and a.use_case and a.use_case != kind and not a.refresh_app:  # its scenes and look are made for its kind
+        sys.exit(f'{name} is set up as {kind}, not {a.use_case}: edit it with the skill for {kind}. To start over as the other kind, add --refresh-app '
+                 '(that throws away the scenes made for it).')
+    try:
+        use_case = looks.the_use_case(a.use_case or kind)
     except ValueError as e:
         sys.exit(f'--use-case: {e}')
     if not os.path.exists(os.path.join(NODE_MODULES, 'remotion')):
@@ -140,13 +153,26 @@ def main():
                  f"{' or '.join(f'--look {k}' for k in built_in if k)}, or start its scenes over with --refresh-app (that throws away the scenes made for it).")
     for d in ('clips', 'audio16', 'prep', 'options', 'out', 'stills', 'scan', 'render'):
         os.makedirs(os.path.join(W, d), exist_ok=True)
-    clips = sorted((f for f in os.listdir(src) if os.path.splitext(f)[1].lower() in VIDEO_EXT),
+    clips = sorted((f for f in os.listdir(src) if os.path.splitext(f)[1].lower() in VIDEO_EXT + AUDIO_EXT),
                    key=lambda f: int(re.match(r'\d+', f).group()) if re.match(r'\d+', f) else 10 ** 6)
     if not clips:
         sys.exit(f'no clips in raw/{name}')
+    voice = []
     for i, f in enumerate(clips, 1):
-        link_or_copy(os.path.join(src, f), os.path.join(W, 'clips', f'{i:02d}{os.path.splitext(f)[1].lower()}'))
+        ext = os.path.splitext(f)[1].lower()
+        if ext in AUDIO_EXT:
+            footage.voice_clip(os.path.join(src, f), os.path.join(W, 'clips', f'{i:02d}.mov'))
+            voice.append(f'{i:02d}')
+        else:
+            link_or_copy(os.path.join(src, f), os.path.join(W, 'clips', f'{i:02d}{ext}'))
     print(f'linked {len(clips)} clips: ' + ', '.join(clips))
+    if a.lut:
+        set_lut(W, a.lut)
+    lut = next((f[:-5] for f in os.listdir(os.path.join(W, 'lut')) if f.endswith('.cube')), None) if os.path.isdir(os.path.join(W, 'lut')) else None
+    if lut:
+        print(f'colors: the clips are converted from a log mode with {lut} (--lut none if they were filmed in normal colors)')
+    elif luts():
+        print(f"colors: as filmed. If these clips were filmed in a log mode, run again with --lut and one of: {', '.join(luts())}")
 
     if fresh:
         build_app(app, use_case, 'reel-' + name)
@@ -183,6 +209,7 @@ def main():
     for key, path in zip(MUSIC, tracks):
         link_or_copy(path, os.path.join(pub, 'audio', f'music_{key}.wav'))
     print('music ready:', ', '.join(f'{v} ({k})' for k, v in MUSIC.items()), f"| default: {MUSIC_PICKS.get(settings['default_music'], 'Lo-fi')}")
+    footage.prepare(src, W, voice)
     print(f'ready: .work/{name} (use case: {use_case})')
 
 

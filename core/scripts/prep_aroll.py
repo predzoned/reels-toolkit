@@ -15,7 +15,7 @@ from scipy.io import wavfile
 
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
-from common import work_dir, ffmpeg, loudness  # noqa: E402
+from common import footage_color, work_dir, ffmpeg, loudness  # noqa: E402
 from person import crop_916  # noqa: E402
 W = work_dir(sys.argv[1]); FPS = 30
 q = lambda t: round(round(t * FPS) / FPS, 4)
@@ -40,18 +40,19 @@ GRADE = creator_profile.video_filter()
 timeline, T, jobs = [], 0.0, []
 for k in sorted(seg):
     cf, crop_tag = crop_916(clips[k])
+    lut, lut_tag = footage_color(clips[k])
     i = 0
     for ka, kb in seg[k]['keep']:
         for a, b, sp in pieces(k, q(ka), q(kb)):
             d = round(b - a, 4) if sp == 1 else round(round((b - a) / sp * FPS) / FPS, 4)
-            tag = ('' if sp == 1 else f'_x{sp:g}') + ('' if GRADE else '_asfilmed') + crop_tag
-            name = f'{W}/prep/{k}_{i}_{round(a * 1000)}-{round(b * 1000)}{tag}.mov'  # the cut, the grade and the crop are in the name, so changes never reuse old files
+            tag = ('' if sp == 1 else f'_x{sp:g}') + ('' if GRADE else '_asfilmed') + crop_tag + lut_tag
+            name = f'{W}/prep/{k}_{i}_{round(a * 1000)}-{round(b * 1000)}{tag}.mov'  # the cut, the grade, the crop and the color conversion are in the name, so changes never reuse old files
             i += 1
             timeline.append({'clip': k, 'src': [a, b], 'start': round(T, 4), 'end': round(T + d, 4), 'file': name, 'speed': sp}); T += d
             if os.path.exists(name):
                 continue
             jobs.append([ffmpeg(), '-v', 'error', '-y', '-ss', str(a), '-i', clips[k], '-t', str(d),
-                         '-vf', ('' if sp == 1 else f'setpts=(PTS-STARTPTS)/{sp},') + f'fps={FPS},{cf},scale=1080:1920:flags=lanczos,' + (f'{GRADE},' if GRADE else '') + 'setsar=1',
+                         '-vf', ('' if sp == 1 else f'setpts=(PTS-STARTPTS)/{sp},') + f'fps={FPS},{cf},scale=1080:1920:flags=lanczos,' + (f'{lut},' if lut else '') + (f'{GRADE},' if GRADE else '') + 'setsar=1',
                          '-af', ('' if sp == 1 else f'atempo={sp},') + f'aresample=48000,afade=t=in:d=0.008,afade=t=out:st={max(0, d - 0.012):.4f}:d=0.012',
                          '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-g', '15', '-pix_fmt', 'yuv420p', '-r', str(FPS),
                          '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '1', name.replace('.mov', '.tmp.mov')])

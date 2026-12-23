@@ -37,17 +37,17 @@ split screen over them, the story scene draws nothing above the head during `old
 each one its sound. In a real reel, `uv run python core/scripts/effects.py <reel>` puts the effects into the
 video and hides the captions under the crossed-out words.
 
-The placeholder video below has no face to follow, so the effects can't run on it. In the sample preview those
+The drawn person below has no real face to follow, so the effects can't run on it. In the sample preview those
 two moments are plain video with captions.
 
 ## Preview it without filming
-`make_sample.py` makes fake word timings from `sample_script.json`, a grey placeholder video and placeholder
+`make_sample.py` makes fake word timings from `sample_script.json`, a video of a drawn person and the
 cover and end-card photos, so the scenes can be looked at. With setup done, from the repo root (a Mac or Linux
 shell, or Git Bash on Windows):
 
 ```bash
 mkdir -p raw/sample && cp <any short video> raw/sample/1.mov      # only so prepare_reel.py has a clip
-uv run python core/scripts/prepare_reel.py sample --look bigword    # or any other look
+uv run python core/scripts/prepare_reel.py sample --use-case explainer-reels --look bigword    # or any other look
 cp use-cases/explainer-reels/references/example/*.ts* .work/sample/app/src/ && rm .work/sample/app/src/Scenes.tsx
 uv run python use-cases/explainer-reels/references/example/make_sample.py .work/sample/app
 uv run python core/scripts/app.py sample typecheck

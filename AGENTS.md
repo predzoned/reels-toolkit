@@ -7,11 +7,21 @@ technical: use plain words, keep answers short, ask one question at a time.
 1. `/setup` once per computer; `/check` any time something seems broken. Until setup is done, run nothing else.
 2. Look (optional, any time): skill `design-look` makes the creator's own look in a short chat with pictures. Skill
    `share-look` offers it to everyone as a pull request.
-3. Script: skill `write-explainer-reel-script`. Scripts are saved in `raw/_inbox/`.
-4. Edit: the creator drops clips in `raw/_inbox/`, then skill `edit-explainer-reel` makes the reel folder, builds
+3. Script: the skill for that kind of reel (table below). Scripts are saved in `raw/_inbox/`.
+4. Edit: the creator drops clips in `raw/_inbox/`, then the edit skill makes the reel folder, builds
    the reel, opens the preview (Remotion Studio), and renders only when the creator says so. It can add four calm
    face-tracking video effects (`core/references/effects.md`). Everything a reel can reuse is listed in
    `core/references/collection.md`.
+
+### Which kind of reel
+| Kind (`use-cases/`) | The viewer should | Script | Edit | Footage |
+|---|---|---|---|---|
+| `explainer-reels` | learn something, even when an app is mentioned | `write-explainer-reel-script` | `edit-explainer-reel` | the creator talking |
+| `app-promotion-reels` | try an app, website or tool | `write-app-promotion-script` | `edit-app-promotion-reel` | that, plus screen recordings, filmed scenes and voice recordings |
+
+- New clips: the script tells. One with a **Shot list** is an app ad. Without a script, or when it isn't clear, ask.
+- A reel that exists keeps its kind: `new_reel.py list` shows it. Use that kind's edit skill for every change.
+- Clips for two reels in the inbox: ask which files belong together, and do one reel at a time.
 
 ## Folders
 | Path | What | In git |
@@ -19,9 +29,11 @@ technical: use plain words, keep answers short, ask one question at a time.
 | `profile/profile.md` | creator profile: settings on top, writing guide below | no |
 | `profile/looks/<key>/` | the creator's own looks, one folder each: `look.md` (settings and feel) and the parts it draws itself (`core/references/looks.md`) | no |
 | `use-cases/<use case>/looks/<key>/` | the toolkit's and shared looks for that kind of reel, in the same shape | yes |
+| `profile/apps/<app>.md` | what the creator told us about an app they promote: facts for its scripts | no |
 | `profile/fonts/` | the creator's own font files, for their looks | no |
+| `profile/luts/` | the camera maker's conversion files for clips filmed in a log mode (`<camera>-<mode>.cube`) | no |
 | `raw/_inbox/` | new clips and approved scripts | no |
-| `raw/<YYYY-MM-DD_HHMM[_topic]>/` | one reel: `1.mov`, `2.mov` ... (clips keep their file type), `script.md`, `original-names.txt` | no |
+| `raw/<YYYY-MM-DD_HHMM[_topic]>/` | one reel: `1.mov`, `2.mov` ... (clips keep their file type), `script.md`, `original-names.txt`; for footage under the voice: `screens/`, `scenes/`, `icon.*` | no |
 | `.work/<reel>/` | hidden working files (transcripts, Remotion app, render pieces), kept for later edits | no |
 | `generated-output/<reel>/` | `reel.mp4`, `cover.jpg`, `post-captions.txt` | no |
 | `docs/` | the beginner's guide (`your-first-reel.md`): point new creators there, and keep it in step with the toolkit | yes |
@@ -60,7 +72,9 @@ default look's), as far as they make the code simpler, not bigger:
 - A look's design lives in its own folder, never in `core/` or a use case's shared code: a new layout, caption style,
   cover, end card or kind of graphics is a file there (`core/references/look-parts.md`). Every look belongs to one use case.
 - Ask before installing anything, and say why it's needed.
-- Screen recordings and b-roll come in a later phase. If clips include them, say so and ask whether to leave them out.
+- Screen recordings, filmed scenes and voice-only clips are for app ads (`app-promotion-reels`). If an explainer's clips include
+  them, say so and ask whether to leave them out. Look at every recording for private things before it is used.
+- An ad says who is talking (made by the creator, paid, or given for free), on screen and in the post caption.
 - Never commit the creator's content (profile, raw, outputs, work files); `.gitignore` covers them.
 
 ## Learn from the creator's edits
@@ -77,10 +91,11 @@ line that's too slow), fix it, then work out why it happened, so the next reel g
 - **A toolkit bug** (the cut, the captions, the music): fix the script in `core/` so it can't happen again, and
   add one line to `core/references/gotchas.md` when it took a while to find.
 - **A lesson for any reel** (a card that repeats the spoken line, a word shown twice): add one short rule where
-  it belongs, `.claude/skills/edit-explainer-reel/SKILL.md` for steps and checks, or the use case's `style.md` for
-  how scenes look and sound. When a check could catch it, add the check (as `check_cut.py` does).
+  it belongs: `.claude/skills/edit-explainer-reel/SKILL.md` for steps and checks (the ad skill uses them too;
+  `edit-app-promotion-reel` for what only ads need), or the use case's `style.md` for how scenes look and sound. When a check could catch it, add the check (as `check_cut.py` does).
 - **Only this creator's taste**: put it in `profile/profile.md` (caption spelling under "Captions on screen",
   the look and panel position in the settings, how their own look should feel in its `look.md` in `profile/looks/`).
+- **A fact about an app** (its price, its name, what it can't do): correct it in `profile/apps/<app>.md` too.
 Update an existing rule instead of adding a near-copy, and drop one that a later fix contradicts. The toolkit
 is shared, so rules there are general, with generic examples, never the creator's words or topics. Tell the
 creator in one or two lines what you changed.

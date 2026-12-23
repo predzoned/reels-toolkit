@@ -199,15 +199,16 @@ def main():
         print('FIX: profile/profile.md:\n- ' + '\n- '.join(problems))
         sys.exit(1)
     if a[0] == 'check':
-        try:  # without a look of its own, each kind of reel uses its default look: show the first one
-            look = looks.load(settings['look'] or looks.default_look(looks.use_cases()[0]))
+        try:  # without a look of its own, each kind of reel uses its default look
+            shown = [looks.load(k) for k in ([settings['look']] if settings['look'] else map(looks.default_look, looks.use_cases()))]
         except ValueError as e:
             print('FIX:', e)
             sys.exit(1)
         empty = [s for s in SECTIONS if not sections.get(s)]
         print('OK: ' + json.dumps({k: settings[k] for k in ('name', 'byline', 'hashtags', 'speech_language', 'script_language')}, ensure_ascii=False))
-        print(f"Look: {look['name']} ({look['key']}{'' if settings['look'] else ', the default'}), panel {settings['panel']} the face by default")
-        for n in look_notes(settings, look):
+        names = ', '.join(f"{look['name']} ({look['key']}{'' if settings['look'] else ', the default for ' + look['useCase']})" for look in shown)
+        print(f"Look: {names}, panel {settings['panel']} the face by default")
+        for n in dict.fromkeys(n for look in shown for n in look_notes(settings, look)):
             print('Note: ' + n)
         if empty:
             print('Empty sections (fine, but scripts and captions get better when filled): ' + ', '.join(empty))

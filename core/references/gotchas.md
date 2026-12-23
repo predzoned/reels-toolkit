@@ -8,6 +8,12 @@ lists bare file names and run it from that folder: Windows backslashes inside th
 list in quotes on the command line (`'[["hook", 1.5]]'`): older Windows PowerShell drops the inner quotes.
 `app.py` takes plain words (`stills hook=1.5 story=1:01`) or a `.json` file (`one .work/<reel>/one.json`) instead.
 
+**Log footage (D-Log, S-Log ...).** The video file doesn't say which color mode it was filmed in (DJI writes it
+only in an optional subtitle file), so the creator has to say (`prepare_reel.py --lut`). The conversion
+(`common.footage_color`) names the color math both ways, into RGB and back to BT.709: a wrong one shifts every
+color (the test in `tests/test_common.py` catches it). A file path inside an ffmpeg filter needs escaping twice
+(`common.filter_path`), or a Windows drive's colon or a comma in a folder name breaks the filter.
+
 **Fresh installs on Windows.** After `winget` installs Node.js or ffmpeg, the running Claude app can't see them
 until it is closed and reopened. `setup.py` says so; `common.find_tool` also looks in the usual install folders.
 
@@ -32,7 +38,8 @@ says so.
 **One long take with retakes.** In a 5-minute clip of a 90-second script, Whisper skipped a whole take and
 stretched one word over 12 s, and a line said seven times gave the captions seven places to land. After the
 earlier takes are removed from `segments.json`, run `transcribe.py <reel> --kept`: it transcribes only the kept
-stretches, each on its own.
+stretches, each on its own. Ranges less than 1.5 s apart count as one stretch there, so a false start followed
+by its retake read as one clean sentence and stayed in the reel: transcribe each kept range alone to find them.
 
 **Captions a beat early at a cut.** The soft first word of a take ("Ang", "Sa", "Kaya") is often missing from
 Whisper's words, and a word it splits in two ("sa" + "'yo") leaves a half that pairs with the next short word.

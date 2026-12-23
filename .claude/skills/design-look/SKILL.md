@@ -69,7 +69,8 @@ clips or old reels for one.
 
 ## Stop 3. Three looks
 Write three drafts, `.work/_looks/<key>/look.md`, in the shape shown in `core/references/looks.md`, all with
-`use_case: explainer-reels`. Use parts that exist for now, also when the creator wants something new: they choose the feel first. Then draw them:
+`use_case: explainer-reels`, or `app-promotion-reels` when they want a look for their app ads (what its looks can change:
+`use-cases/app-promotion-reels/references/looks.md`). Use parts that exist for now, also when the creator wants something new: they choose the feel first. Then draw them:
 
 `uv run python core/scripts/app.py look <key1> <key2> <key3>` (with a photo: add `--photo "<file>"`)
 
@@ -88,7 +89,7 @@ What makes three good drafts:
 - **A name that says the feel** ("Warm Studio"), and a folder name to match (`warm-studio`). Not a brand's name, and not
   one from the `looks` list.
 - **A note under the settings**, one to three lines in the creator's own words: the feel, how busy the graphics should
-  be, what to avoid. `edit-explainer-reel` follows it when it designs scenes.
+  be, what to avoid. The edit skill follows it when it designs scenes.
 
 If the command says FIX, correct the draft with the color it suggests. If that changes a brand color, tell the creator
 why before you show the picture.
@@ -128,7 +129,7 @@ a patterned background), make the part for this look. Say what you'll make and t
 A look with parts of its own is only saved after `check-look` says OK. From someone's reel, take the idea of a part, never its
 logo, drawings or exact design.
 
-A look still can't have pictures or logos in it, and it is always a person talking to the camera: another kind of video is a
+A look still can't have pictures or logos in it, and it only changes how one kind of reel looks: another kind of video is a
 new use case, not a look. Say so plainly. Safe zones and a clear face are the same in every look.
 
 ## Stop 5. Save
@@ -137,6 +138,7 @@ Ask: "Save this as your look for every new reel?" After a yes:
 `uv run --no-project --python 3.12 core/scripts/creator_profile.py save-look <key>`
 
 - Only save it, without making it the usual look: add `--keep-default`.
+- A look for app ads: always add `--keep-default`, because the profile's look is for explainers. The ad gets it with `--look <key>`.
 - Changing a look they already had: add `--replace`.
 - If it prints a note, a color or caption setting in the profile covers part of the new look. Tell the creator, and
   offer to set it back to `auto`.

@@ -26,7 +26,7 @@ word, brick line; Big Word Pop: white word, Pop red line).
 - Big Word and Big Word Pop use the same four.
 
 ## How to use them in a reel
-1. Pick moments from the plan (step 5 of `edit-explainer-reel`). Short windows look best, 2 to 4 s, and few of them, so they
+1. Pick moments from the plan (step 5 of `edit-explainer-reel`, step 4 of `edit-app-promotion-reel`). Short windows look best, 2 to 4 s, and few of them, so they
    stay special.
 2. Write `.work/<reel>/effects.json`. Time them to spoken words like `T()` in the scenes, so they move with the cut:
    ```json

@@ -41,7 +41,7 @@ CORE_PARTS = {
     'captions': {'file': 'captions.tsx', 'export': 'captions', 'imports': _DRAWS + ['../caption-kit']},
     'cover': {'file': 'cover.tsx', 'export': 'cover', 'imports': _DRAWS + ['../cover-kit', '../choices']},
     'end_card': {'file': 'end-card.tsx', 'export': 'endCard', 'imports': _DRAWS + ['../cover-kit', '../choices']},
-    'graphics': {'file': 'graphics.tsx', 'export': 'graphics', 'imports': ['react', 'remotion', '../lib', '../parts'], 'layered': True},
+    'graphics': {'file': 'graphics.tsx', 'export': 'graphics', 'imports': ['react', 'remotion', '../lib', '../parts', '../base-graphics'], 'layered': True},
 }
 
 # setting -> its name in the video code's palette (`C`)
@@ -83,8 +83,11 @@ def default_look(use_case):
 
 
 def parts(use_case):
-    """Every part a look of this use case can have: the use case's own first, then core's."""
-    return {**info(use_case).get('parts', {}), **CORE_PARTS}
+    """Every part a look of this use case can have: the use case's own first, then core's. `shares` in use-case.json
+    names the use case's files that all of its looks' parts may import (what an ad is about, for example)."""
+    about = info(use_case)
+    shares = about.get('shares', [])
+    return {p: {**kind, 'imports': kind['imports'] + shares} for p, kind in {**about.get('parts', {}), **CORE_PARTS}.items()}
 
 
 def shared_folder(use_case, key):

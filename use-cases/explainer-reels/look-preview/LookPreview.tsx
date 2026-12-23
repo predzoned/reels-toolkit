@@ -4,9 +4,9 @@
  * The words are samples, the same for every look, so the creator compares the looks and not the words.
  */
 import type React from 'react';
-import {AbsoluteFill, Composition, Freeze, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Composition, useCurrentFrame} from 'remotion';
 import {C, FONT, FPS, TOTAL_FRAMES, loadFonts, windowVis} from './lib';
-import {LOOK} from './looks';
+import {LookRow, ROW} from './look-kit';
 import {Card, Chip, Em, HeadBlock, MapHeader, Num, Title, popStyle, stageStyle} from './ui';
 import {Bulb, Check, Notebook} from './Icons';
 import {Captions} from './captions';
@@ -77,42 +77,17 @@ const Clip: React.FC = () => (
   </AbsoluteFill>
 );
 
-const Phone: React.FC<{at?: number; children: React.ReactNode}> = ({at = 0, children}) => (
-  <div style={{width: 432, height: 768, position: 'relative', overflow: 'hidden', borderRadius: 20, boxShadow: '0 6px 24px rgba(0,0,0,0.25)'}}>
-    <div style={{width: 1080, height: 1920, position: 'absolute', left: 0, top: 0, transform: 'scale(0.4)', transformOrigin: 'top left'}}>
-      <Freeze frame={Math.round(at * FPS)}>{children}</Freeze>
-    </div>
-  </div>
-);
-
-/** One row: the look's number and name, then its four pictures. */
 const Row: React.FC<{n?: number}> = ({n}) => (
-  <AbsoluteFill style={{background: '#D5D7DB', padding: '28px 40px', gap: 22}}>
-    <div style={{fontFamily: "'Inter', sans-serif", fontWeight: 800, fontSize: 46, color: '#15171C', letterSpacing: -1}}>
-      {n ? `${n}.  ` : ''}
-      {LOOK.name}
-    </div>
-    <div style={{display: 'flex', gap: 32}}>
-      <Phone at={3}>
-        <Clip />
-      </Phone>
-      <Phone at={7.8}>
-        <Clip />
-      </Phone>
-      <Phone>
-        <CoverArt spec={COVER} />
-      </Phone>
-      <Phone>
-        <EndCardStill spec={avatar as AvatarSpec} />
-      </Phone>
-    </div>
-  </AbsoluteFill>
+  <LookRow
+    n={n}
+    pictures={[{at: 3, node: <Clip />}, {at: 7.8, node: <Clip />}, {node: <CoverArt spec={COVER} />}, {node: <EndCardStill spec={avatar as AvatarSpec} />}]}
+  />
 );
 
 export const RemotionRoot: React.FC = () => (
   <>
     {/* as long as the clip: Freeze can't show a moment past the end of its composition */}
-    <Composition id="Row" component={Row as any} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1904} height={902} />
+    <Composition id="Row" component={Row as any} durationInFrames={TOTAL_FRAMES} fps={FPS} {...ROW} />
     <Composition id="Clip" component={Clip} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Check" component={LookCheck} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1080} height={1920} />
   </>

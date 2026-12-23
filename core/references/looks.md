@@ -6,7 +6,7 @@ to do it by hand, needs to know.
 A look is one folder, made for one use case (kind of reel). Its `look.md` has the settings on top and a note below on how
 it should feel. That is all most looks need. A look with a design of its own also brings the parts it draws itself, like
 `captions.tsx` or `layout.ts`: see `look-parts.md`.
-- `use-cases/<use case>/looks/<key>/`: the toolkit's looks, `bigword` (Big Word) and `bigword-pop` (Big Word Pop), and the ones
+- `use-cases/<use case>/looks/<key>/`: the toolkit's looks (`bigword` and `bigword-pop` for explainers, `spotlight` for app ads), and the ones
   people shared. Don't edit these for one creator.
 - `profile/looks/<key>/`: the creator's own looks. They stay on their computer, like the rest of the profile. One with the
   same name as a shared look comes first.
